@@ -19,7 +19,7 @@ end
 (==)(x::Interval, y::Interval) = x.lo == y.lo && x.hi == y.hi
 
 (<)(x::Interval, y::Interval) = x.hi < y.lo
-(>)(x::Interval, y::Interval) = y<x
+#(>)(x::Interval, y::Interval) = y<x #unused
 
 (<)(x::RR, y::Interval) = x < y.lo
 (<)(x::Interval, y::RR) = x.hi < y
@@ -92,7 +92,7 @@ function iRec(x::Interval)
 end
 
 (/)(x::Interval, y::Interval) = x*iRec(y)
-(/)(x::Interval, a::Number) = x*(1/a)
+#(/)(x::Interval, a::Number) = x*(1/a) #unused; remove or change to x/Interval(a)
 (/)(a::Number, x::Interval) = a*iRec(x)
 
 #handle that tightness to 1ULP is not guaranteed for Float64 ^:
