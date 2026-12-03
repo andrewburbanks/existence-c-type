@@ -47,4 +47,4 @@ abs(z::Rectangle) = sqrt(nonnegative(z.re^2 + z.im^2))
 
 Rectangle(z::Complex{BigFloat}) = Rectangle(z.re, z.im)
 
-hull(v::Vector{Rectangle}) = Rectangle.(hull([r.re for r in v]), hull([r.im for r in v]))
+hull(v::Vector{Rectangle}) = Rectangle(hull([r.re for r in v]), hull([r.im for r in v]))
