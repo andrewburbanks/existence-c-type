@@ -141,13 +141,11 @@ function ^(x::Interval, n::Integer)
 end
 
 function sqrt(x::Interval)
-    half = RR(1)/RR(2)
-    @assert half*RR(2) == RR(1)
     @assert x.lo >= RR(0)
     setrounding(RR, RoundDown)
-    a = x.lo^half
+    a = sqrt(x.lo)
     setrounding(RR, RoundUp)
-    b = x.hi^half
+    b = sqrt(x.hi)
     setrounding(RR, RoundNearest)
     Interval(a, b)
 end
