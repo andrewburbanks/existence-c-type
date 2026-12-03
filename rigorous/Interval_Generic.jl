@@ -111,7 +111,6 @@ function iRec(x::Interval)
 end
 
 (/)(x::Interval, y::Interval) = x*iRec(y)
-#(/)(x::Interval, a::Number) = x*(1/a) #unused; remove or change to x/Interval(a)
 (/)(a::Number, x::Interval) = a*iRec(x)
 
 function ^(x::Interval, n::Integer)
