@@ -1,5 +1,3 @@
-import .Base: setrounding
-
 @assert RR == Float64
 
 # Support for rounding modes in Float64 is provided by adapting
@@ -169,11 +167,9 @@ function (^)(x::Interval, p::Integer)
 end
 
 function sqrt(x::Interval)
-    half = RR(1)/RR(2)
-    @assert half*RR(2) == RR(1)
     @assert x.lo >= RR(0)
-    a = llvm_setrounding(()->x.lo^half, RoundDown)
-    b = llvm_setrounding(()->x.hi^half, RoundUp)
+    a = llvm_setrounding(()->Base.sqrt(x.lo), RoundDown)
+    b = llvm_setrounding(()->Base.sqrt(x.hi), RoundUp)
     Interval(a, b)
 end
 
