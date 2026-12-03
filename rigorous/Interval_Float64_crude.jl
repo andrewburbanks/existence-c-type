@@ -1,7 +1,7 @@
 struct Interval
     lo::RR
     hi::RR
-    Interval(lo, hi) = lo > hi ? error("bad Interval") : new(lo, hi)
+    Interval(lo, hi) = lo <= hi ? new(lo, hi) : error("bad Interval")
     Interval(a) = Interval(a, a)
     Interval(i::Interval) = new(i.lo, i.hi)
 end
@@ -19,7 +19,6 @@ end
 (==)(x::Interval, y::Interval) = x.lo == y.lo && x.hi == y.hi
 
 (<)(x::Interval, y::Interval) = x.hi < y.lo
-#(>)(x::Interval, y::Interval) = y<x #unused
 
 (<)(x::RR, y::Interval) = x < y.lo
 (<)(x::Interval, y::RR) = x.hi < y
@@ -92,7 +91,6 @@ function iRec(x::Interval)
 end
 
 (/)(x::Interval, y::Interval) = x*iRec(y)
-#(/)(x::Interval, a::Number) = x*(1/a) #unused; remove or change to x/Interval(a)
 (/)(a::Number, x::Interval) = a*iRec(x)
 
 #handle that tightness to 1ULP is not guaranteed for Float64 ^:
@@ -168,67 +166,9 @@ end
 
 comparable(x::Interval, y::Interval) = x.hi <= y.lo || x.lo >= y.hi
 
-(<)(x::Interval, y::Interval) = x.hi < y.lo
-(>)(x::Interval, y::Interval) = y<x   
-
-function bound_quasi_power_careful(k0, g_norm::Interval)
-    @assert(g_norm.hi < Interval(1))
-    @assert(g_norm.hi > Interval(0))
-    # important to make the interval trivial, here
-    g_norm = Interval(g_norm.hi, g_norm.hi)
-    k = k0 + 1
-    latest = k * g_norm ^ (k - 1)
-    greatest_upper = latest.hi
-    greatest_lower = latest.lo
-    #println(latest)
-    
-    # a new upper bound strictly below a previous lower bound
-    # indicates that we have passed the maximum.
-    # at that point, the greatest upper bound found so far
-    # and the greatest lower bound found so far
-    # together bound the maximum of the graph.
-    
-    while latest.hi >= greatest_lower
-        if latest.lo > greatest_lower
-            greatest_lower = latest.lo
-        end
-        if latest.hi > greatest_upper
-            greatest_upper = latest.hi
-        end
-        k = k + 1
-        latest = k * g_norm ^ (k - 1)
-        #println(latest)
-    end
-    Interval(greatest_lower, greatest_upper)
-end
-
-# here, we would make the argument that
-# the rounded version of the quasi power
-# is not order reversing at any point.
-
-# this means that it should be sufficient to
-# compute upper bounds only.
-
-function bound_quasi_power(k0, g_norm::Interval)
-    @assert(g_norm.hi < Interval(1))
-    @assert(g_norm.hi > Interval(0))
-    # important to make the interval trivial, here
-    k = k0 + 1
-    latest = nextfloat(k * nextfloat(g_norm.hi ^ (k - 1)))
-    greatest_upper = latest
-    while latest >= greatest_upper
-        if latest > greatest_upper
-            greatest_upper = latest
-        end
-        k = k + 1
-        latest = nextfloat(k * nextfloat(g_norm.hi ^ (k - 1)))
-    end
-    Interval(0, greatest_upper)
-end
-
 function bound_quasi_power_2(c::Interval, d::Interval, M::Int)
     @assert c < RR(1) && d < RR(1)
-    ceil_x_hat = Int(ceil(1/(1-c)).hi)
+    ceil_x_hat = max(M+1, Int(ceil(1/(1-c)).hi) + 1)
     biggest = d^M
     for j=2:ceil_x_hat
         k = max(0, M+1-j)
