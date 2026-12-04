@@ -16,7 +16,7 @@ end
 function cover_unit_disc(n::Int)
     rects = Rectangle[]
     for R in cover_unit_square(n)
-        if ~((R.re)^2 + (R.im)^2 > RR(1))
+        if !((R.re)^2 + (R.im)^2 > RR(1))
             push!(rects, R)
         end
     end
