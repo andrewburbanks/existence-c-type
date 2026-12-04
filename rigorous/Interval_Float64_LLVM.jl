@@ -99,18 +99,18 @@ end
 #handle that tightness to 1ULP is not guaranteed for Float64 ^:
 @inline function sqr(x::Interval)
     if x.lo >= RR(0)
-        lo::RR = llvm_setrounding(()->x.lo*x.lo, RoundDown)
-        hi::RR = llvm_setrounding(()->x.hi*x.hi, RoundUp)
-        return Interval(lo, hi)
+        a::RR = llvm_setrounding(()->x.lo*x.lo, RoundDown)
+        b::RR = llvm_setrounding(()->x.hi*x.hi, RoundUp)
+        return Interval(a, b)
     elseif x.hi <= RR(0)
-        lo::RR = llvm_setrounding(()->x.hi*x.hi, RoundDown)
-        hi::RR = llvm_setrounding(()->x.lo*x.lo, RoundUp)
-        return Interval(lo, hi)
+        c::RR = llvm_setrounding(()->x.hi*x.hi, RoundDown)
+        d::RR = llvm_setrounding(()->x.lo*x.lo, RoundUp)
+        return Interval(c, d)
     else
-        hi_lo::RR = llvm_setrounding(()->x.lo*x.lo, RoundUp)
-        hi_hi::RR = llvm_setrounding(()->x.hi*x.hi, RoundUp)
-        hi = max(hi_lo, hi_hi)
-        return Interval(RR(0), hi)
+        e::RR = llvm_setrounding(()->x.lo*x.lo, RoundUp)
+        f::RR = llvm_setrounding(()->x.hi*x.hi, RoundUp)
+        g = max(e, f)
+        return Interval(RR(0), g)
     end
 end
 
