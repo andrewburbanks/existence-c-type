@@ -1,11 +1,15 @@
 import .Base: setrounding
 
-@assert RR != Float64
+@assert RR == BigFloat
 
 struct Interval
     lo::RR
     hi::RR
-    Interval(lo, hi) = lo <= hi ? new(lo, hi) : error("bad Interval")
+    function Interval(lo, hi)
+        isfinite(lo) && isfinite(hi) || error("Interval not finite: [$lo, $hi]")
+        lo <= hi || error("bad Interval: [$lo, $hi]")
+        new(lo, hi)
+    end
     Interval(a) = Interval(a, a)
     Interval(i::Interval) = new(i.lo, i.hi)
 end
@@ -113,6 +117,16 @@ end
 (/)(x::Interval, y::Interval) = x*iRec(y)
 (/)(a::Number, x::Interval) = a*iRec(x)
 
+function (/)(x::Interval, a::Number)
+    a == 0 && error("division by zero")
+    setrounding(RR, RoundDown)
+    lo = a > 0 ? x.lo/a : x.hi/a
+    setrounding(RR, RoundUp)
+    hi = a > 0 ? x.hi/a : x.lo/a
+    setrounding(RR, RoundNearest)
+    Interval(lo, hi)
+end
+
 function ^(x::Interval, n::Integer)
     n == 0 && return Interval(1)
     n < 0 && return Interval(1) / (x ^ unsigned(-n)) 
@@ -188,3 +202,6 @@ unit_vector(t::Type, k::Integer) = [j == k ? t(1) : t(0) for j in 0:N]
 
 (*)(A::Matrix{Interval}, c::Interval) = [x*c for x in A]
 (*)(c::Interval, A::Matrix{Interval}) = A*c
+
+zero(::Type{Interval}) = Interval(RR(0))
+one(::Type{Interval}) = Interval(RR(1))
