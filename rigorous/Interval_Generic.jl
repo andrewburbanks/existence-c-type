@@ -1,6 +1,6 @@
 import .Base: setrounding
 
-@assert RR == BigFloat
+RR == BigFloat || error("Generic interval routines only tested with BigFloat")
 
 struct Interval
     lo::RR
@@ -12,8 +12,20 @@ struct Interval
     end
 end
 
-Interval(lo::Union{RR, Int}, hi::Union{RR, Int}) = Interval(RR(lo), RR(hi))
-Interval(a::Union{RR, Int}) = Interval(RR(a), RR(a))
+# The user is responsible for passing correctly constructed BigFloats or Ints.
+# Below we handle the case of large Ints not being converted directly to floats.
+# Note that we assume that multiprocessing will be used, rather than threads,
+# so that rounding modes are safe at the per-process level.
+# All code that could throw errors is outside the regions of directed rounding.
+# We assume that the user will not change precision during the run of a proof.
+
+@inline lobound(a::RR) = a
+@inline hibound(a::RR) = a
+@inline lobound(a::Int) = RR(a, RoundDown)
+@inline hibound(a::Int) = RR(a, RoundUp)
+
+Interval(lo::Union{RR,Int}, hi::Union{RR,Int}) = Interval(lobound(lo), hibound(hi))
+Interval(a::Union{RR,Int}) = Interval(lobound(a), hibound(a))
 Interval(i::Interval) = i
 
 # membership
@@ -153,7 +165,7 @@ function ^(x::Interval, n::Union{Int, UInt})
 end
 
 function sqrt(x::Interval)
-    @assert x.lo >= RR(0)
+    x.lo >= RR(0) || error("sqrt($x) requires non-negative lower bound")
     setrounding(RR, RoundDown)
     a = sqrt(x.lo)
     setrounding(RR, RoundUp)
@@ -165,7 +177,7 @@ end
 comparable(x::Interval, y::Interval) = x.hi <= y.lo || x.lo >= y.hi
 
 function bound_quasi_power_2(c::Interval, d::Interval, M::Int)
-    @assert c < Interval(1) && d < Interval(1) && M >= 0
+    c < Interval(1) && d < Interval(1) && M >= 0 || error("bound_quasi_power_2($c, $d, $M) arguments")
     c = nonnegative(c)
     d = nonnegative(d)
     ceil_x_hat = max(M+1, Int(ceil(1/(1-c)).hi)+1)
@@ -185,7 +197,7 @@ balanced(x::RR) = balanced(Interval(x))
 
 function nonnegative(i::Interval)
     a = max(i.lo, RR(0))
-    @assert i.hi>=0
+    i.hi >= 0 || error("nonnegative($i) requires non-negative upper bound")
     Interval(a, i.hi)
 end
 
