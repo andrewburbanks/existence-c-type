@@ -16,6 +16,7 @@ end
 # so that rounding modes are safe at the per-process level.
 # All code that could throw errors is outside the regions of directed rounding.
 # We assume that the user will not change precision during the run of a proof.
+# Note that Base operators and functions are imported via Prelminaries.jl.
 
 @inline lobound(a::RR) = a
 @inline hibound(a::RR) = a
@@ -51,6 +52,7 @@ end
 (==)(x::Interval, y::Interval) = x.lo == y.lo && x.hi == y.hi
 
 (<)(x::Interval, y::Interval) = x.hi < y.lo
+(>)(x::Interval, y::Interval) = y < x
 
 (<)(x::Union{RR, Int}, y::Interval) = x < y.lo
 (<)(x::Interval, y::Union{RR, Int}) = x.hi < y
@@ -80,15 +82,7 @@ end
 (-)(x::Interval) = Interval(-x.hi, -x.lo)
 (-)(x::Interval, y::Interval) = x+(-y)
 
-function +(x::Interval, a::Union{RR, Int})
-    setrounding(RR, RoundDown)
-    lo::RR = x.lo+a
-    setrounding(RR, RoundUp)
-    hi::RR = x.hi+a
-    setrounding(RR, RoundNearest)
-    Interval(lo, hi)
-end
-
+(+)(x::Interval, a::Union{RR, Int}) = x+Interval(a)
 (+)(a::Union{RR, Int}, x::Interval) = x+a
 (-)(x::Interval, a::Union{RR, Int}) = x+(-Interval(a))
 (-)(a::Union{RR, Int}, x::Interval) = -x+a
@@ -102,24 +96,7 @@ function *(x::Interval, y::Interval)
     Interval(lo, hi)
 end
 
-function *(x::Interval, a::Union{RR, Int})
-    if a >= 0
-        setrounding(RR, RoundDown)
-        c::RR = x.lo*a
-        setrounding(RR, RoundUp)
-        d::RR = x.hi*a
-        setrounding(RR, RoundNearest)
-        Interval(c, d)
-    else
-        setrounding(RR, RoundDown)
-        e::RR = x.hi*a
-        setrounding(RR, RoundUp)
-        f::RR = x.lo*a
-        setrounding(RR, RoundNearest)
-        Interval(e, f)
-    end
-end
-
+(*)(x::Interval, a::Union{RR, Int}) = x*Interval(a)
 (*)(a::Union{RR, Int}, x::Interval) = x*a
 
 function iRec(x::Interval)
@@ -136,22 +113,13 @@ function iRec(x::Interval)
 end
 
 (/)(x::Interval, y::Interval) = x*iRec(y)
+(/)(x::Interval, a::Union{RR, Int}) = x/Interval(a)
 (/)(a::Union{RR, Int}, x::Interval) = Interval(a)*iRec(x)
-
-function (/)(x::Interval, a::Union{RR, Int})
-    a == 0 && error("division by zero")
-    setrounding(RR, RoundDown)
-    lo = a > 0 ? x.lo/a : x.hi/a
-    setrounding(RR, RoundUp)
-    hi = a > 0 ? x.hi/a : x.lo/a
-    setrounding(RR, RoundNearest)
-    Interval(lo, hi)
-end
 
 function ^(x::Interval, n::Union{Int, UInt})
     n == 0 && return Interval(1)
     n < 0 && return Interval(1) / (x ^ -unsigned(n)) 
-    if n%2 == 1 || x.lo >= 0
+    if isodd(n) || x.lo >= 0
         setrounding(RR, RoundDown)
         a::RR = x.lo^n
         setrounding(RR, RoundUp)
@@ -212,8 +180,8 @@ function nonnegative(i::Interval)
 end
 
 function hull(v::Array{Interval, 1})
-    lo = min([i.lo for i in v]...)
-    hi = max([i.hi for i in v]...)
+    lo = minimum(i -> i.lo, v)
+    hi = maximum(i -> i.hi, v)
     Interval(lo, hi)
 end
 hull(x::Interval, y::Interval) = hull([x, y])
