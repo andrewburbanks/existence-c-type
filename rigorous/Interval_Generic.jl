@@ -30,8 +30,8 @@ setprecision(RR, 53) do   # low precision, so that 2^53+1 is not representable
         lobound(n) < n < hibound(n) || error("BigFloat(::Int, mode) not valid for large Ints")
     end
     x = RR(-1)/3
-    setrounding(RR, RoundDown); a = x^3
-    setrounding(RR, RoundUp);   b = x^3
+    setrounding(RR, RoundDown); n = 3; a = x^n
+    setrounding(RR, RoundUp);   n = 3; b = x^n
     setrounding(RR, RoundNearest)
     a < b || error("BigFloat ^ does not honour the rounding mode")
 end
