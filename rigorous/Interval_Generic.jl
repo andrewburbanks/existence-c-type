@@ -167,9 +167,9 @@ end
 function sqrt(x::Interval)
     x.lo >= RR(0) || error("sqrt($x) requires non-negative lower bound")
     setrounding(RR, RoundDown)
-    a = sqrt(x.lo)
+    a = Base.sqrt(x.lo)
     setrounding(RR, RoundUp)
-    b = sqrt(x.hi)
+    b = Base.sqrt(x.hi)
     setrounding(RR, RoundNearest)
     Interval(a, b)
 end
