@@ -31,5 +31,5 @@ Rectangles in the complex plane and coverings of circles, discs, bidiscs:
 Rigorous framework:
 * `Domain2.jl` - bidisc domains in two complex variables
 * `Trunc2.jl` - truncated power series with interval coefficients
-* `StdBall2.jl` - standard balls of functions analytic on unit bidiscs
-* `Ball2.jl` - non-standard balls of functions analytic on general bidiscs
+* `StdBall2.jl` - standard balls of functions (analytic on unit bidiscs)
+* `Ball2.jl` - non-standard balls of functions (analytic on general bidiscs)
