@@ -11,6 +11,9 @@
 # Otherwise (if using the single call to set a mode),
 # it appears that the compiler attempts to re-order
 # or otherwise optimise-away the rounding.
+#
+# Only supported in earlier Julia versions, e.g., 1.10.1, due
+# to deprecated LLVM intrinsics.
 
 include("SetRoundingLLVM.jl")
 
