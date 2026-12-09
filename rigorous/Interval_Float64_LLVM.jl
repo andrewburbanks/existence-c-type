@@ -17,7 +17,11 @@ include("SetRoundingLLVM.jl")
 struct Interval
     lo::RR
     hi::RR
-    Interval(lo, hi) = lo <= hi ? new(lo, hi) : error("bad Interval")
+    function Interval(lo, hi)
+        isfinite(lo) && isfinite(hi) || error("Interval not finite: [$lo, $hi]")
+        lo <= hi || error("bad Interval: [$lo, $hi]")
+        new(lo, hi)
+    end
     Interval(a) = Interval(a, a)
     Interval(i::Interval) = new(i.lo, i.hi)
 end
@@ -65,6 +69,7 @@ end
 (-)(x::Interval, y::Interval) = x+(-y)
 
 function +(x::Interval, a::Number)
+    a = RR(a)
     lo::RR = llvm_setrounding(()->x.lo+a, RoundDown)
     hi::RR = llvm_setrounding(()->x.hi+a, RoundUp)
     Interval(lo, hi)
@@ -95,6 +100,7 @@ end
 
 (/)(x::Interval, y::Interval) = x*iRec(y)
 (/)(a::Number, x::Interval) = a*iRec(x)
+(/)(x::Interval, a::Number) = x*iRec(Interval(a))
 
 #handle that tightness to 1ULP is not guaranteed for Float64 ^:
 @inline function sqr(x::Interval)
@@ -149,7 +155,7 @@ end
 function (^)(x::Interval, p::Integer)
     p == 0 && return Interval(1)
     p == 1 && return x
-    p < 0 && return Interval(1)/(x^ unsigned(-p))
+    p < 0 && return Interval(1)/(x^ -unsigned(p))
 
     if x.lo >= RR(0) || x.hi <= RR(0)
         return russian_sqr(x, p)
@@ -176,7 +182,9 @@ end
 comparable(x::Interval, y::Interval) = x.hi <= y.lo || x.lo >= y.hi
  
 function bound_quasi_power_2(c::Interval, d::Interval, M::Int)
-    @assert c < RR(1) && d < RR(1)
+    @assert c < RR(1) && d < RR(1) && M >= 0
+    c = nonnegative(c)
+    d = nonnegative(d)
     ceil_x_hat = max(M+1, Int(ceil(1/(1-c)).hi)+1)
     biggest = d^M
     for j=2:ceil_x_hat
@@ -211,3 +219,6 @@ unit_vector(t::Type, k::Integer) = [j == k ? t(1) : t(0) for j in 0:N]
 
 (*)(A::Matrix{Interval}, c::Interval) = [x*c for x in A]
 (*)(c::Interval, A::Matrix{Interval}) = A*c
+
+zero(::Type{Interval}) = Interval(RR(0))
+one(::Type{Interval}) = Interval(RR(1))
