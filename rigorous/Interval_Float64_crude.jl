@@ -21,6 +21,7 @@ end
 @inline hibound(a::RR) = a
 @inline lobound(a::Int) = RR(a, RoundDown)
 @inline hibound(a::Int) = RR(a, RoundUp)
+lobound(2^53+1) < 2^53+1 < hibound(2^53+1) || error("Float64(::Int, mode) not valid for large Ints")
 
 Interval(lo::Union{RR, Int}, hi::Union{RR, Int}) = Interval(lobound(lo), hibound(hi))
 Interval(a::Union{RR, Int}) = Interval(lobound(a), hibound(a))
