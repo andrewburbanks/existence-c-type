@@ -167,7 +167,9 @@ end
 comparable(x::Interval, y::Interval) = x.hi <= y.lo || x.lo >= y.hi
 
 function bound_quasi_power_2(c::Interval, d::Interval, M::Int)
-    @assert c < Interval(1) && d < Interval(1)
+    @assert c < Interval(1) && d < Interval(1) && M >= 0
+    c = nonnegative(c)
+    d = nonnegative(d)
     ceil_x_hat = max(M+1, Int(ceil(1/(1-c)).hi)+1)
     biggest = d^M
     for j=2:ceil_x_hat
