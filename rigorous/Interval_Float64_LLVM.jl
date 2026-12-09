@@ -27,8 +27,12 @@ struct Interval
     end
 end
 
-Interval(lo::Union{RR, Int}, hi::Union{RR, Int}) = Interval(RR(lo), RR(hi))
-Interval(a::Union{RR, Int}) = Interval(RR(a), RR(a))
+function Interval(lo::Union{RR, Int}, hi::Union{RR, Int})
+    l = llvm_setrounding(()->RR(lo), RoundDown)
+    h = llvm_setrounding(()->RR(hi), RoundUp)
+    Interval(l, h)
+end
+Interval(a::Union{RR, Int}) = Interval(a, a)
 Interval(i::Interval) = i
 
 # membership
@@ -70,14 +74,9 @@ end
 (-)(x::Interval) = Interval(-x.hi, -x.lo)
 (-)(x::Interval, y::Interval) = x+(-y)
 
-function +(x::Interval, a::Union{RR, Int})
-    lo::RR = llvm_setrounding(()->x.lo+a, RoundDown)
-    hi::RR = llvm_setrounding(()->x.hi+a, RoundUp)
-    Interval(lo, hi)
-end
-
-(+)(a::Union{RR, Int}, x::Interval) = x+a
-(-)(x::Interval, a::Union{RR, Int}) = x+(-a)
+(+)(x::Interval, a::Union{RR, Int}) = x + Interval(a)
+(+)(a::Union{RR, Int}, x::Interval) = x + a
+(-)(x::Interval, a::Union{RR, Int}) = x+(-Interval(a))
 (-)(a::Union{RR, Int}, x::Interval) = -x+a
 
 function *(x::Interval, y::Interval)
