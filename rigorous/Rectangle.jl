@@ -7,8 +7,6 @@ struct Rectangle
 end
 
 in(x::Rectangle, z::Rectangle) = x.re in z.re && x.im in z.im
-zero(z::Rectangle) = Rectangle(0, 0)
-one(z::Rectangle) = Rectangle(1, 0)
 
 (-)(z::Rectangle) = Rectangle(-z.re, -z.im)
 
@@ -43,8 +41,18 @@ end
 # we don't have sqrt of an interval yet.
 abs(z::Rectangle) = sqrt(nonnegative(z.re^2 + z.im^2))
 
-(^)(z::Rectangle, p::Integer) = russian(z, p)
+function (^)(z::Rectangle, p::Integer)
+    p == 0 && return one(z)
+    p < 0  && return reciprocal(z) ^ -unsigned(p)
+    russian(z, p)
+end
 
 Rectangle(z::Complex{BigFloat}) = Rectangle(z.re, z.im)
 
 hull(v::Vector{Rectangle}) = Rectangle(hull([r.re for r in v]), hull([r.im for r in v]))
+
+zero(::Type{Rectangle}) = Rectangle(0, 0)
+one(::Type{Rectangle}) = Rectangle(1, 0)
+
+zero(z::Rectangle) = Rectangle(0, 0)
+one(z::Rectangle) = Rectangle(1, 0)
