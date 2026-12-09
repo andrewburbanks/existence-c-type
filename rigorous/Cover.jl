@@ -1,6 +1,7 @@
 function cover_unit_square(n::Int)
+    n >= 1 || error("cover_unit_square($n) only works with n>=1")
     imag_unit = Rectangle(Interval(0), Interval(1))
-    vals = LinRange(-1, 1, n+1)
+    vals = LinRange(RR(-1), RR(1), n+1)
     rects = Rectangle[]
     for j=1:length(vals)-1
         for k=1:length(vals)-1
