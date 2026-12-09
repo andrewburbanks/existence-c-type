@@ -37,14 +37,14 @@ function abs(x::Interval)
     end
 end
 
-widen(lo, hi) = Interval(prevfloat(lo), nextfloat(hi))
+outward(lo, hi) = Interval(prevfloat(lo), nextfloat(hi))
 
 absr(x::Interval) = Interval(RR(0), max(abs(x.lo), abs(x.hi)))
 
 function +(x::Interval, y::Interval)
     lo::RR = x.lo+y.lo
     hi::RR = x.hi+y.hi
-    widen(lo, hi)
+    outward(lo, hi)
 end
 
 (-)(x::Interval) = Interval(-x.hi, -x.lo)
@@ -53,7 +53,7 @@ end
 function +(x::Interval, a::Number)
     lo::RR = x.lo+a
     hi::RR = x.hi+a
-    widen(lo, hi)
+    outward(lo, hi)
 end
 
 (+)(a::Number, x::Interval) = x+a
@@ -63,18 +63,18 @@ end
 function *(x::Interval, y::Interval)
     lo::RR = min(x.lo*y.lo, x.lo*y.hi, x.hi*y.lo, x.hi*y.hi)
     hi::RR = max(x.lo*y.lo, x.lo*y.hi, x.hi*y.lo, x.hi*y.hi)
-    widen(lo, hi)
+    outward(lo, hi)
 end
 
 function *(x::Interval, a::Number)
     if a >= 0
         c::RR = x.lo*a
         d::RR = x.hi*a
-        widen(c, d)
+        outward(c, d)
     else
         e::RR = x.hi*a
         f::RR = x.lo*a
-        widen(e, f)
+        outward(e, f)
     end
 end
 
@@ -86,7 +86,7 @@ function iRec(x::Interval)
     else
         lo::RR = 1/x.hi
         hi::RR = 1/x.lo
-        widen(lo, hi)
+        outward(lo, hi)
     end
 end
 
@@ -96,9 +96,9 @@ end
 #handle that tightness to 1ULP is not guaranteed for Float64 ^:
 @inline function sqr(x::Interval)
     if x.lo >= RR(0)
-        return widen(x.lo*x.lo, x.hi*x.hi)
+        return outward(x.lo*x.lo, x.hi*x.hi)
     elseif x.hi <= RR(0)
-        return widen(x.hi*x.hi, x.lo*x.lo)
+        return outward(x.hi*x.hi, x.lo*x.lo)
     else
         hi = nextfloat(max(x.lo*x.lo, x.hi*x.hi))
         return Interval(RR(0), hi)
@@ -161,7 +161,7 @@ function sqrt(x::Interval)
     @assert x.lo >= RR(0)
     lo = Base.sqrt(x.lo) #IEEE-754
     hi = Base.sqrt(x.hi) #IEEE-754
-    return nonnegative(widen(lo, hi))
+    return nonnegative(outward(lo, hi))
 end
 
 comparable(x::Interval, y::Interval) = x.hi <= y.lo || x.lo >= y.hi
