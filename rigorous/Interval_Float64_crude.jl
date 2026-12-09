@@ -34,9 +34,6 @@ end
 (>)(x::RR, y::Interval) = y<x
 (>)(x::Interval, y::RR) = y<x
 
-zero(i::Interval) = Interval(0)
-one(i::Interval) = Interval(1)
-
 function abs(x::Interval)
     if 0 in x
         return Interval(0, max(abs(x.lo), abs(x.hi)))
