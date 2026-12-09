@@ -10,8 +10,20 @@ struct Interval
     end
 end
 
-Interval(lo::Union{RR, Int}, hi::Union{RR, Int}) = Interval(RR(lo), RR(hi))
-Interval(a::Union{RR, Int}) = Interval(RR(a), RR(a))
+# The user is responsible for passing carefully constructed Float or Int values.
+# So, for example, if wishing to enclose 1/10, do not use Interval(0.1) and
+# instead use Interval(1)/Interval(10).
+
+# Large integers don't always convert exactly to Floats, so we make use of
+# the Float64 constructors rounding arguments.
+
+@inline lobound(a::RR) = a
+@inline hibound(a::RR) = a
+@inline lobound(a::Int) = RR(a, RoundDown)
+@inline hibound(a::Int) = RR(a, RoundUp)
+
+Interval(lo::Union{RR, Int}, hi::Union{RR, Int}) = Interval(lobound(lo), hibound(hi))
+Interval(a::Union{RR, Int}) = Interval(lobound(a), hibound(a))
 Interval(i::Interval) = i
 
 # membership
@@ -160,6 +172,7 @@ end
 
 comparable(x::Interval, y::Interval) = x.hi <= y.lo || x.lo >= y.hi
 
+# In the following, c and d are norms, therefore non-negative.
 function bound_quasi_power_2(c::Interval, d::Interval, M::Int)
     @assert c < RR(1) && d < RR(1) && M >= 0
     c = nonnegative(c)
