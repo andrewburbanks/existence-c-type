@@ -130,7 +130,6 @@ function ^(x::Interval, n::Union{Int, UInt})
     n == 0 && return Interval(1)
     n < 0 && return Interval(1) / (x ^ -unsigned(n)) 
     if n%2 == 1 || x.lo >= 0
-        # odd power
         setrounding(RR, RoundDown)
         a::RR = x.lo^n
         setrounding(RR, RoundUp)
