@@ -24,7 +24,7 @@ one(s::StdBall2) = StdBall2(one(s.t), Interval(0), Interval(0))
 (*)(a::RR, s::StdBall2) = s*a
 
 (/)(s::StdBall2, i::Interval) = s * (1/i)
-(/)(s::StdBall2, x::RR) = s * (1/x)
+(/)(s::StdBall2, x::RR) = s * (Interval(1)/Interval(x))
 
 function absr(s::StdBall2)
     x = absr(s.t) + s.H + balanced(s.E)
@@ -65,7 +65,7 @@ function *(f::StdBall2, g::StdBall2)
     StdBall2(PP_P, h, e)
 end
 
-(^)(s::StdBall2, p::Integer) = russian(s, p)
+(^)(s::StdBall2, p::Integer) = (p >= 0) ? russian(s, p) : error("StdBall2 nonnegative powers only")
 
 # evaluation at intervals
 function (f::StdBall2)(x::Interval, y::Interval)
@@ -95,7 +95,7 @@ function composition(f::StdBall2, g::StdBall2, h::StdBall2)
     
     # fH(g, h):
     h_bound = f.H * hull(absr_star(g), absr_star(h))^(N+1)
-    bound = Interval(0.0)
+    bound = Interval(0)
     for i = 0:N+1 
         j = N+1-i
         bound = hull(bound, (absr(g)^i * absr(h)^j - absr_star(g)^i * absr_star(h)^j))
@@ -104,7 +104,7 @@ function composition(f::StdBall2, g::StdBall2, h::StdBall2)
     ball2 = StdBall2(zero(f.t), h_bound, e_bound) 
     
     # fE(g, h):
-    ball3 = StdBall2(zero(f.t), Interval(0.0), f.E) 
+    ball3 = StdBall2(zero(f.t), Interval(0), f.E) 
     
     BALL = ball1 + ball2 + ball3
     BALL
