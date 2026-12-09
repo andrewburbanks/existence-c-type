@@ -3,14 +3,16 @@
 struct Interval
     lo::RR
     hi::RR
-    function Interval(lo, hi)
+    function Interval(lo::RR, hi::RR)
         isfinite(lo) && isfinite(hi) || error("Interval not finite: [$lo, $hi]")
         lo <= hi || error("bad Interval: [$lo, $hi]")
         new(lo, hi)
     end
-    Interval(a) = Interval(a, a)
-    Interval(i::Interval) = new(i.lo, i.hi)
 end
+
+Interval(lo::Union{RR, Int}, hi::Union{RR, Int}) = Interval(RR(lo), RR(hi))
+Interval(a::Union{RR, Int}) = Interval(RR(a), RR(a))
+Interval(i::Interval) = i
 
 # membership
 function in(a::Number, x::Interval)
@@ -56,11 +58,11 @@ end
 (-)(x::Interval) = Interval(-x.hi, -x.lo)
 (-)(x::Interval, y::Interval) = x+(-y)
 
-(+)(x::Interval, a::Number) = x+Interval(a)
-(+)(a::Number, x::Interval) = x+a
+(+)(x::Interval, a::Union{RR, Int}) = x+Interval(a)
+(+)(a::Union{RR, Int}, x::Interval) = x+a
 
-(-)(x::Interval, a::Number) = x+(-Interval(a))
-(-)(a::Number, x::Interval) = -x+a
+(-)(x::Interval, a::Union{RR, Int}) = x+(-Interval(a))
+(-)(a::Union{RR, Int}, x::Interval) = -x+a
 
 function *(x::Interval, y::Interval)
     lo::RR = min(x.lo*y.lo, x.lo*y.hi, x.hi*y.lo, x.hi*y.hi)
@@ -68,22 +70,22 @@ function *(x::Interval, y::Interval)
     widen(lo, hi)
 end
 
-(*)(x::Interval, a::Number) = x*Interval(a)
-(*)(a::Number, x::Interval) = x*a
+(*)(x::Interval, a::Union{RR, Int}) = x*Interval(a)
+(*)(a::Union{RR, Int}, x::Interval) = x*a
 
 function iRec(x::Interval)
     if 0 in x
         error("division by zero")
     else
-        lo::RR = 1/x.hi
-        hi::RR = 1/x.lo
+        lo::RR = RR(1)/x.hi
+        hi::RR = RR(1)/x.lo
         widen(lo, hi)
     end
 end
 
 (/)(x::Interval, y::Interval) = x*iRec(y)
-(/)(a::Number, x::Interval) = Interval(a)*iRec(x)
-(/)(x::Interval, a::Number) = x*iRec(Interval(a))
+(/)(a::Union{RR, Int}, x::Interval) = Interval(a)*iRec(x)
+(/)(x::Interval, a::Union{RR, Int}) = x*iRec(Interval(a))
 
 #handle that tightness to 1ULP is not guaranteed for Float64 ^:
 @inline function sqr(x::Interval)
@@ -98,7 +100,7 @@ end
 end
 
 #power using the above repeated squaring
-function russian_sqr(t::Interval, p::Integer)
+function russian_sqr(t::Interval, p::Union{Int, UInt})
     if p == 0
         return one(t)
     elseif p == 1
@@ -129,10 +131,10 @@ end
 
 #gain tight bounds by applying the above to singleton intervals
 #to avoid dependency problems
-function (^)(x::Interval, p::Integer)
+function (^)(x::Interval, p::Union{Int, UInt})
     p == 0 && return Interval(1)
     p == 1 && return x
-    p < 0 && return Interval(1)/(x^ unsigned(-p))
+    p < 0 && return Interval(1)/(x^ -unsigned(p))
 
     if x.lo >= RR(0)
         return nonnegative(russian_sqr(x, p))
@@ -202,3 +204,6 @@ unit_vector(t::Type, k::Integer) = [j == k ? t(1) : t(0) for j in 0:N]
 
 zero(::Type{Interval}) = Interval(RR(0))
 one(::Type{Interval}) = Interval(RR(1))
+
+zero(i::Interval) = Interval(RR(0))
+one(i::Interval) = Interval(RR(1))
