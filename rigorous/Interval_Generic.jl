@@ -115,7 +115,6 @@ end
 
 (/)(x::Interval, y::Interval) = x*iRec(y)
 (/)(a::Union{RR, Int}, x::Interval) = Interval(a)*iRec(x)
-(/)(x::Interval, a::Union{RR, Int}) = x*iRec(Interval(a))
 
 function (/)(x::Interval, a::Union{RR, Int})
     a == 0 && error("division by zero")
