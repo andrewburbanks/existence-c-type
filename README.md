@@ -127,7 +127,7 @@ As indicated above, when using `Float64` as the type for Representable Reals, LL
 
 ## Change log
 
-* 2026-12-03 Corrections to ensure rigorous enclosure for interval operations.
+* 2026-12-09 Corrections to improve rigorous enclosures for operations.
 * 2026-11-18 Fresh repo with readme.md files, data, figures, .html version.
 * 2026-06-04 Initial preprint on arXiv.
 * 2025-10-01 Rigorous framework and proof code initial version.
