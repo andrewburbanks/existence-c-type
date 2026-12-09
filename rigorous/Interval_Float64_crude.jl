@@ -14,6 +14,10 @@ end
 # So, for example, if wishing to enclose 1/10, do not use Interval(0.1) and
 # instead use Interval(1)/Interval(10).
 
+# Note that Base operators and functions are imported via Prelminaries.jl.
+
+# We assume that fast-math is not being used (so flush to zero does not occur).
+
 # Large integers don't always convert exactly to Floats, so we make use of
 # the Float64 constructors rounding arguments.
 
@@ -42,11 +46,11 @@ end
 
 (<)(x::Interval, y::Interval) = x.hi < y.lo
 
-(<)(x::RR, y::Interval) = x < y.lo
-(<)(x::Interval, y::RR) = x.hi < y
+(<)(x::Union{RR, Int}, y::Interval) = x < y.lo
+(<)(x::Interval, y::Union{RR, Int}) = x.hi < y
 
-(>)(x::RR, y::Interval) = y<x
-(>)(x::Interval, y::RR) = y<x
+(>)(x::Union{RR, Int}, y::Interval) = y<x
+(>)(x::Interval, y::Union{RR, Int}) = y<x
 
 function abs(x::Interval)
     if 0 in x
@@ -202,8 +206,8 @@ function nonnegative(i::Interval)
 end
 
 function hull(v::Array{Interval, 1})
-    lo = min([i.lo for i in v]...)
-    hi = max([i.hi for i in v]...)
+    lo = minimum(i -> i.lo, v)
+    hi = maximum(i -> i.hi, v)
     Interval(lo, hi)
 end
 hull(x::Interval, y::Interval) = hull([x, y])
