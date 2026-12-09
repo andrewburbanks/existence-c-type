@@ -5,8 +5,8 @@ end
 
 same_domain(f::Ball2, g::Ball2) = f.dom.c == g.dom.c && f.dom.r == g.dom.r
 
-zero(f::Ball2) = Ball2(f.dom, StdBall2(Trunc2([0]), 0.0, 0.0))
-one(f::Ball2) = Ball2(f.dom, StdBall2(Trunc2([1]), 0.0, 0.0))
+zero(f::Ball2) = Ball2(f.dom, StdBall2(Trunc2(fill(Interval(0), (1, 1))), RR(0), RR(0)))
+one(f::Ball2) = Ball2(f.dom, StdBall2(Trunc2(fill(Interval(1), (1, 1))), RR(0), RR(0)))
 
 (+)(f::Ball2, x::Interval) = Ball2(f.dom, f.std + x)
 (+)(x::Interval, f::Ball2) = f + x
@@ -32,15 +32,17 @@ one(f::Ball2) = Ball2(f.dom, StdBall2(Trunc2([1]), 0.0, 0.0))
 (f::Ball2)(g::Ball2, h::Ball2) = same_domain(g, h) ? Ball2(g.dom, f.std(ψ(f.dom, (g.std, h.std))...)) : error("bad domains")
 
 #evaluation of a Ball2 with numbers or intervals as inputs
-(f::Ball2)(x::Rectangle, y::Rectangle) = f.std(ψ(f.dom, (x, y))...) #testing
+(f::Ball2)(x::Rectangle, y::Rectangle) = f.std(ψ(f.dom, (x, y))...)
 (f::Ball2)(x::Interval, y::Interval) = f.std(ψ(f.dom, (x, y))...)
-(f::Ball2)(x::RR, y::RR) = f(Interval(x), Interval(y)) #can we avoid needing this?
+(f::Ball2)(x::Union{RR, Int, Interval}, y::Union{RR, Int, Interval}) = f(Interval(x), Interval(y))
 
 function d1composition(f::Ball2, g::Ball2, h::Ball2)
+    same_domain(g, h) || error("domain mismatch")
     Ball2(g.dom, d1composition(f.std, ψ(f.dom, (g.std, h.std))...)/f.dom.r[1])
 end
 
 function d2composition(f::Ball2, g::Ball2, h::Ball2)
+    same_domain(g, h) || error("domain mismatch")
     Ball2(g.dom, d2composition(f.std, ψ(f.dom, (g.std, h.std))...)/f.dom.r[2])
 end
 
