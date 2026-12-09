@@ -1,7 +1,13 @@
+@assert RR == Float64
+
 struct Interval
     lo::RR
     hi::RR
-    Interval(lo, hi) = lo <= hi ? new(lo, hi) : error("bad Interval")
+    function Interval(lo, hi)
+        isfinite(lo) && isfinite(hi) || error("Interval not finite: [$lo, $hi]")
+        lo <= hi || error("bad Interval: [$lo, $hi]")
+        new(lo, hi)
+    end
     Interval(a) = Interval(a, a)
     Interval(i::Interval) = new(i.lo, i.hi)
 end
@@ -50,14 +56,10 @@ end
 (-)(x::Interval) = Interval(-x.hi, -x.lo)
 (-)(x::Interval, y::Interval) = x+(-y)
 
-function +(x::Interval, a::Number)
-    lo::RR = x.lo+a
-    hi::RR = x.hi+a
-    widen(lo, hi)
-end
-
+(+)(x::Interval, a::Number) = x+Interval(a)
 (+)(a::Number, x::Interval) = x+a
-(-)(x::Interval, a::Number) = x+(-a)
+
+(-)(x::Interval, a::Number) = x+(-Interval(a))
 (-)(a::Number, x::Interval) = -x+a
 
 function *(x::Interval, y::Interval)
@@ -66,18 +68,7 @@ function *(x::Interval, y::Interval)
     widen(lo, hi)
 end
 
-function *(x::Interval, a::Number)
-    if a >= 0
-        c::RR = x.lo*a
-        d::RR = x.hi*a
-        widen(c, d)
-    else
-        e::RR = x.hi*a
-        f::RR = x.lo*a
-        widen(e, f)
-    end
-end
-
+(*)(x::Interval, a::Number) = x*Interval(a)
 (*)(a::Number, x::Interval) = x*a
 
 function iRec(x::Interval)
@@ -91,14 +82,15 @@ function iRec(x::Interval)
 end
 
 (/)(x::Interval, y::Interval) = x*iRec(y)
-(/)(a::Number, x::Interval) = a*iRec(x)
+(/)(a::Number, x::Interval) = Interval(a)*iRec(x)
+(/)(x::Interval, a::Number) = x*iRec(Interval(a))
 
 #handle that tightness to 1ULP is not guaranteed for Float64 ^:
 @inline function sqr(x::Interval)
     if x.lo >= RR(0)
-        return widen(x.lo*x.lo, x.hi*x.hi)
+        return nonnegative(widen(x.lo*x.lo, x.hi*x.hi))
     elseif x.hi <= RR(0)
-        return widen(x.hi*x.hi, x.lo*x.lo)
+        return nonnegative(widen(x.hi*x.hi, x.lo*x.lo))
     else
         hi = nextfloat(max(x.lo*x.lo, x.hi*x.hi))
         return Interval(RR(0), hi)
@@ -142,8 +134,11 @@ function (^)(x::Interval, p::Integer)
     p == 1 && return x
     p < 0 && return Interval(1)/(x^ unsigned(-p))
 
-    if x.lo >= RR(0) || x.hi <= RR(0)
-        return russian_sqr(x, p)
+    if x.lo >= RR(0)
+        return nonnegative(russian_sqr(x, p))
+    elseif x.hi <= RR(0)
+        r = russian_sqr(x, p)
+        return iseven(p) ? nonnegative(r) : r
     end
     
     if isodd(p)
@@ -202,3 +197,6 @@ unit_vector(t::Type, k::Integer) = [j == k ? t(1) : t(0) for j in 0:N]
 
 (*)(A::Matrix{Interval}, c::Interval) = [x*c for x in A]
 (*)(c::Interval, A::Matrix{Interval}) = A*c
+
+zero(::Type{Interval}) = Interval(RR(0))
+one(::Type{Interval}) = Interval(RR(1))
