@@ -69,7 +69,7 @@ Available modes are:
 """
 llvm_setrounding(rounding::RoundingMode) = ccall("llvm.set.rounding", llvmcall, Cvoid, (Int32, ), to_llvm(rounding))
     
-function llvm_setrounding(f::Function, rounding::RoundingMode)
+@noinline function llvm_setrounding(f::Function, rounding::RoundingMode)
     old_rounding = llvm_rounding()
     llvm_setrounding(rounding)
     try 
