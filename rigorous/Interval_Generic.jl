@@ -5,14 +5,16 @@ import .Base: setrounding
 struct Interval
     lo::RR
     hi::RR
-    function Interval(lo, hi)
+    function Interval(lo::RR, hi::RR)
         isfinite(lo) && isfinite(hi) || error("Interval not finite: [$lo, $hi]")
         lo <= hi || error("bad Interval: [$lo, $hi]")
         new(lo, hi)
     end
-    Interval(a) = Interval(a, a)
-    Interval(i::Interval) = new(i.lo, i.hi)
 end
+
+Interval(lo::Union{RR, Int}, hi::Union{RR, Int}) = Interval(RR(lo), RR(hi))
+Interval(a::Union{RR, Int}) = Interval(RR(a), RR(a))
+Interval(i::Interval) = i
 
 # membership
 function in(a::Number, x::Interval)
@@ -28,14 +30,11 @@ end
 
 (<)(x::Interval, y::Interval) = x.hi < y.lo
 
-(<)(x::RR, y::Interval) = x < y.lo
-(<)(x::Interval, y::RR) = x.hi < y
+(<)(x::Union{RR, Int}, y::Interval) = x < y.lo
+(<)(x::Interval, y::Union{RR, Int}) = x.hi < y
 
-(>)(x::RR, y::Interval) = y<x
-(>)(x::Interval, y::RR) = y<x
-
-zero(i::Interval) = Interval(0)
-one(i::Interval) = Interval(1)
+(>)(x::Union{RR, Int}, y::Interval) = y<x
+(>)(x::Interval, y::Union{RR, Int}) = y<x
 
 function abs(x::Interval)
     if 0 in x
@@ -59,8 +58,7 @@ end
 (-)(x::Interval) = Interval(-x.hi, -x.lo)
 (-)(x::Interval, y::Interval) = x+(-y)
 
-function +(x::Interval, a::Number)
-    a = RR(a)
+function +(x::Interval, a::Union{RR, Int})
     setrounding(RR, RoundDown)
     lo::RR = x.lo+a
     setrounding(RR, RoundUp)
@@ -69,9 +67,9 @@ function +(x::Interval, a::Number)
     Interval(lo, hi)
 end
 
-(+)(a::Number, x::Interval) = x+a
-(-)(x::Interval, a::Number) = x+(-a)
-(-)(a::Number, x::Interval) = -x+a
+(+)(a::Union{RR, Int}, x::Interval) = x+a
+(-)(x::Interval, a::Union{RR, Int}) = x+(-Interval(a))
+(-)(a::Union{RR, Int}, x::Interval) = -x+a
 
 function *(x::Interval, y::Interval)
     setrounding(RR, RoundDown)
@@ -82,8 +80,7 @@ function *(x::Interval, y::Interval)
     Interval(lo, hi)
 end
 
-function *(x::Interval, a::Number)
-    a = RR(a)
+function *(x::Interval, a::Union{RR, Int})
     if a >= 0
         setrounding(RR, RoundDown)
         c::RR = x.lo*a
@@ -101,7 +98,7 @@ function *(x::Interval, a::Number)
     end
 end
 
-(*)(a::Number, x::Interval) = x*a
+(*)(a::Union{RR, Int}, x::Interval) = x*a
 
 function iRec(x::Interval)
     if 0 in x
@@ -117,10 +114,10 @@ function iRec(x::Interval)
 end
 
 (/)(x::Interval, y::Interval) = x*iRec(y)
-(/)(a::Number, x::Interval) = a*iRec(x)
+(/)(a::Union{RR, Int}, x::Interval) = Interval(a)*iRec(x)
+(/)(x::Interval, a::Union{RR, Int}) = x*iRec(Interval(a))
 
-function (/)(x::Interval, a::Number)
-    a = RR(a)
+function (/)(x::Interval, a::Union{RR, Int})
     a == 0 && error("division by zero")
     setrounding(RR, RoundDown)
     lo = a > 0 ? x.lo/a : x.hi/a
@@ -130,7 +127,7 @@ function (/)(x::Interval, a::Number)
     Interval(lo, hi)
 end
 
-function ^(x::Interval, n::Integer)
+function ^(x::Interval, n::Union{Int, UInt})
     n == 0 && return Interval(1)
     n < 0 && return Interval(1) / (x ^ -unsigned(n)) 
     if n%2 == 1 || x.lo >= 0
@@ -203,10 +200,13 @@ hull(x::Interval, y::Interval) = hull([x, y])
 
 ceil(x::Interval) = Interval(ceil(x.lo), ceil(x.hi))
     
-unit_vector(t::Type, k::Integer) = [j == k ? t(1) : t(0) for j in 0:N]
+unit_vector(t::Type, k::Int) = [j == k ? t(1) : t(0) for j in 0:N]
 
 (*)(A::Matrix{Interval}, c::Interval) = [x*c for x in A]
 (*)(c::Interval, A::Matrix{Interval}) = A*c
 
 zero(::Type{Interval}) = Interval(RR(0))
 one(::Type{Interval}) = Interval(RR(1))
+
+zero(i::Interval) = Interval(0)
+one(i::Interval) = Interval(1)
