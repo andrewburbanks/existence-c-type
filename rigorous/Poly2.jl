@@ -111,3 +111,9 @@ tri_phi4_inv(c::Vector{RR}) = (tri_phi1_inv(c[1:div(length(c), 4)]), tri_phi1_in
 # convenience functions for pairs of polys
 (-)(p::Tuple{Poly2, Poly2}, q::Tuple{Poly2, Poly2}) = p .- q
 abs(t::Tuple{Poly2, Poly2}) = sum(abs.(t))
+
+zero(::Type{Poly2}) = Poly2(fill(RR(0), (N+1, N+1)))
+one(::Type{Poly2}) = Poly2(fill(RR(1), (1, 1)))
+
+zero(p::Poly2) = zero(Poly2)
+one(p::Poly2) = one(Poly2)
