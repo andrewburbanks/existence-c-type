@@ -29,15 +29,14 @@ end
 
 # scalar multiply
 # the following line assumes we have defined (*)(::Matrix{Interval}, ::Interval)
-(*)(t::Trunc2, a::Union{RR, Interval}) = Trunc2(t.coeffs * a)
+(*)(t::Trunc2, a::Union{RR, Interval}) = Trunc2(t.coeffs * Interval(a))
 (*)(a::Union{RR, Interval}, t::Trunc2) = t * a
-(/)(t::Trunc2, a::Union{RR, Interval}) = t * (1/a)
+(/)(t::Trunc2, a::Union{RR, Interval}) = t * (Interval(1)/Interval(a))
 
 # norm
 absr(t::Trunc2) = sum(absr.(t.coeffs))
 absr_star(t::Trunc2) = sum(absr.(t.coeffs[2:end]))
 
-# Check this.
 abs(t::Trunc2) = sum(abs.(t.coeffs))
 abs_star(t::Trunc2) = sum(abs.(t.coeffs[2:end]))
 
@@ -57,8 +56,11 @@ function *(t1::Trunc2, t2::Trunc2)
 end
 
 # trunc multiple - high-order part
+# note that here we compute a tighter bound than in the literature,
+# by capturing exactly the high-order terms and summing the contributions
+# to a particular multi-index in order to allow cancellation
 function bound_on_higher_order_multiplication_trunc2(t1::Trunc2, t2::Trunc2)
-    c = fill(Interval(0.0), (2N + 1, 2N+1))
+    c = fill(Interval(0), (2N + 1, 2N+1))
     for j1 = 0:N
         for j2 = 0:N
             for k1 = 0:N
