@@ -24,6 +24,18 @@ end
 @inline lobound(a::Int) = RR(a, RoundDown)
 @inline hibound(a::Int) = RR(a, RoundUp)
 
+# Some include-time checks
+setprecision(RR, 53) do   # low precision, so that 2^53+1 is not representable
+    for n in (2^53+1, -2^53-1)
+        lobound(n) < n < hibound(n) || error("BigFloat(::Int, mode) not valid for large Ints")
+    end
+    x = RR(-1)/3
+    setrounding(RR, RoundDown); a = x^3
+    setrounding(RR, RoundUp);   b = x^3
+    setrounding(RR, RoundNearest)
+    a < b || error("BigFloat ^ does not honour the rounding mode")
+end
+
 Interval(lo::Union{RR,Int}, hi::Union{RR,Int}) = Interval(lobound(lo), hibound(hi))
 Interval(a::Union{RR,Int}) = Interval(lobound(a), hibound(a))
 Interval(i::Interval) = i
