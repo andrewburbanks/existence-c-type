@@ -17,6 +17,10 @@
 
 include("SetRoundingLLVM.jl")
 
+llvm_setrounding(()->1.0/3.0, RoundDown) < llvm_setrounding(()->1.0/3.0, RoundUp) || error("llvm_setrounding")
+
+# Note that Base functions and operators are included in Preliminaries.jl.
+
 struct Interval
     lo::RR
     hi::RR
@@ -27,12 +31,14 @@ struct Interval
     end
 end
 
-function Interval(lo::Union{RR, Int}, hi::Union{RR, Int})
-    l = llvm_setrounding(()->RR(lo), RoundDown)
-    h = llvm_setrounding(()->RR(hi), RoundUp)
-    Interval(l, h)
-end
-Interval(a::Union{RR, Int}) = Interval(a, a)
+# Handle converting large ints to floats:
+@inline lobound(x::RR) = x
+@inline hibound(x::RR) = x
+@inline lobound(x::Int) = RR(x, RoundDown)
+@inline hibound(x::Int) = RR(x, RoundUp)
+
+Interval(lo::Union{RR, Int}, hi::Union{RR, Int}) = Interval(lobound(lo), hibound(hi))
+Interval(a::Union{RR, Int}) = Interval(lobound(a), hibound(a))
 Interval(i::Interval) = i
 
 # membership
@@ -48,6 +54,7 @@ end
 (==)(x::Interval, y::Interval) = x.lo == y.lo && x.hi == y.hi
 
 (<)(x::Interval, y::Interval) = x.hi < y.lo
+(>)(x::Interval, y::Interval) = y < x
 
 (<)(x::Union{RR, Int}, y::Interval) = x < y.lo
 (<)(x::Interval, y::Union{RR, Int}) = x.hi < y
@@ -207,8 +214,8 @@ function nonnegative(i::Interval)
 end
 
 function hull(v::Array{Interval, 1})
-    lo = min([i.lo for i in v]...)
-    hi = max([i.hi for i in v]...)
+    lo = minimum(i -> i.lo, v)
+    hi = maximum(i -> i.hi, v)
     Interval(lo, hi)
 end
 hull(x::Interval, y::Interval) = hull([x, y])
