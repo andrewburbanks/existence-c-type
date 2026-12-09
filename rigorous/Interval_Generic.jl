@@ -1,5 +1,3 @@
-import .Base: setrounding
-
 RR == BigFloat || error("Generic interval routines only tested with BigFloat")
 
 struct Interval
