@@ -138,8 +138,9 @@ function russian_sqr(t::Interval, p::Union{Int, UInt})
     u
 end
 
-#gain tight bounds by applying the above to singleton intervals
-#to avoid dependency problems
+# Gain tight bounds by applying the above to singleton intervals
+# to avoid dependency problems. Note that if p == typemin(Int)
+# then it is still handled correctly.
 function (^)(x::Interval, p::Union{Int, UInt})
     p == 0 && return Interval(1)
     p == 1 && return x
