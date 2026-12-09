@@ -60,6 +60,7 @@ end
 (-)(x::Interval, y::Interval) = x+(-y)
 
 function +(x::Interval, a::Number)
+    a = RR(a)
     setrounding(RR, RoundDown)
     lo::RR = x.lo+a
     setrounding(RR, RoundUp)
@@ -82,6 +83,7 @@ function *(x::Interval, y::Interval)
 end
 
 function *(x::Interval, a::Number)
+    a = RR(a)
     if a >= 0
         setrounding(RR, RoundDown)
         c::RR = x.lo*a
@@ -118,6 +120,7 @@ end
 (/)(a::Number, x::Interval) = a*iRec(x)
 
 function (/)(x::Interval, a::Number)
+    a = RR(a)
     a == 0 && error("division by zero")
     setrounding(RR, RoundDown)
     lo = a > 0 ? x.lo/a : x.hi/a
@@ -129,7 +132,7 @@ end
 
 function ^(x::Interval, n::Integer)
     n == 0 && return Interval(1)
-    n < 0 && return Interval(1) / (x ^ unsigned(-n)) 
+    n < 0 && return Interval(1) / (x ^ -unsigned(n)) 
     if n%2 == 1 || x.lo >= 0
         # odd power
         setrounding(RR, RoundDown)
