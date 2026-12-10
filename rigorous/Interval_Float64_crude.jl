@@ -144,6 +144,16 @@ function russian_sqr(t::Interval, p::Union{Int, UInt})
     u
 end
 
+# Ensure literal powers use our code. This especially
+# affects negative powers that can be lowered via
+# literal_pow into inv of positive power and then can
+# cause problems because we do not define inv.
+@inline _val_to_int(::Val{p}) where {p} = p
+function Base.literal_pow(::typeof(^), x::Interval, @nospecialize(v::Val))
+    p = Base.inferencebarrier(_val_to_int(v))::Int
+    return x^p
+end
+
 # Gain tight bounds by applying the above to singleton intervals
 # to avoid dependency problems. Note that if p == typemin(Int)
 # then it is still handled correctly.
