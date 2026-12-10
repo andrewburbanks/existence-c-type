@@ -60,14 +60,14 @@ function abs(x::Interval)
     end
 end
 
-widen(lo, hi) = Interval(prevfloat(lo), nextfloat(hi))
+wide_interval(lo, hi) = Interval(prevfloat(lo), nextfloat(hi))
 
 absr(x::Interval) = Interval(RR(0), max(abs(x.lo), abs(x.hi)))
 
 function +(x::Interval, y::Interval)
     lo::RR = x.lo+y.lo
     hi::RR = x.hi+y.hi
-    widen(lo, hi)
+    wide_interval(lo, hi)
 end
 
 (-)(x::Interval) = Interval(-x.hi, -x.lo)
@@ -82,7 +82,7 @@ end
 function *(x::Interval, y::Interval)
     lo::RR = min(x.lo*y.lo, x.lo*y.hi, x.hi*y.lo, x.hi*y.hi)
     hi::RR = max(x.lo*y.lo, x.lo*y.hi, x.hi*y.lo, x.hi*y.hi)
-    widen(lo, hi)
+    wide_interval(lo, hi)
 end
 
 (*)(x::Interval, a::Union{RR, Int}) = x*Interval(a)
@@ -94,7 +94,7 @@ function iRec(x::Interval)
     else
         lo::RR = RR(1)/x.hi
         hi::RR = RR(1)/x.lo
-        widen(lo, hi)
+        wide_interval(lo, hi)
     end
 end
 
@@ -105,9 +105,9 @@ end
 #handle that tightness to 1ULP is not guaranteed for Float64 ^:
 @inline function sqr(x::Interval)
     if x.lo >= RR(0)
-        return nonnegative(widen(x.lo*x.lo, x.hi*x.hi))
+        return nonnegative(wide_interval(x.lo*x.lo, x.hi*x.hi))
     elseif x.hi <= RR(0)
-        return nonnegative(widen(x.hi*x.hi, x.lo*x.lo))
+        return nonnegative(wide_interval(x.hi*x.hi, x.lo*x.lo))
     else
         hi = nextfloat(max(x.lo*x.lo, x.hi*x.hi))
         return Interval(RR(0), hi)
@@ -184,7 +184,7 @@ function sqrt(x::Interval)
     x.lo >= RR(0) || error("sqrt($x) Square root of negative")
     lo = Base.sqrt(x.lo) #IEEE-754
     hi = Base.sqrt(x.hi) #IEEE-754
-    return nonnegative(widen(lo, hi))
+    return nonnegative(wide_interval(lo, hi))
 end
 
 comparable(x::Interval, y::Interval) = x.hi <= y.lo || x.lo >= y.hi
