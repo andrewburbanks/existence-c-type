@@ -69,15 +69,11 @@ Available modes are:
 """
 llvm_setrounding(rounding::RoundingMode) = ccall("llvm.set.rounding", llvmcall, Cvoid, (Int32, ), to_llvm(rounding))
 
-# In the following, we use noinline and also note that f::Function
-# is an abstract type so Julia should not specialize llvm_setrounding
-# on a concrete type. As a result, f is dynamically dispatched and
-# LLVM should not be able to inline f() inside llvm_setrounding.
-# The result is that floating-point operations inside f() will
+# We use nospecialize to ensure that floating-point operations inside f() will
 # execute between two llvm.set.rounding intrinsics rather than
 # LLVM "hoisting" instructions. This does slow things down a little.
 
-@noinline function llvm_setrounding(f::Function, rounding::RoundingMode)
+@noinline function llvm_setrounding(@nospecialize(f::Function), rounding::RoundingMode)
     old_rounding = llvm_rounding()
     llvm_setrounding(rounding)
     try 
