@@ -232,8 +232,6 @@ hull(x::Interval, y::Interval) = hull([x, y])
 
 ceil(x::Interval) = Interval(ceil(x.lo), ceil(x.hi))
     
-unit_vector(t::Type, k::Int) = [j == k ? t(1) : t(0) for j in 0:N]
-
 (*)(A::Matrix{Interval}, c::Interval) = [x*c for x in A]
 (*)(c::Interval, A::Matrix{Interval}) = A*c
 
