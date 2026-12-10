@@ -116,6 +116,16 @@ end
 (/)(x::Interval, a::Union{RR, Int}) = x/Interval(a)
 (/)(a::Union{RR, Int}, x::Interval) = Interval(a)*iRec(x)
 
+# Ensure literal powers use our code. This especially
+# affects negative powers that can be lowered via
+# literal_pow into inv of positive power and then can
+# cause problems because we do not define inv.
+@inline _val_to_int(::Val{p}) where {p} = p
+function Base.literal_pow(::typeof(^), x::Interval, @nospecialize(v::Val))
+    p = Base.inferencebarrier(_val_to_int(v))::Int
+    return x^p
+end
+
 function ^(x::Interval, n::Union{Int, UInt})
     n == 0 && return Interval(1)
     n < 0 && return Interval(1) / (x ^ -unsigned(n)) 
