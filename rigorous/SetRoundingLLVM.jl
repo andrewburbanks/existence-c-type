@@ -1,4 +1,4 @@
-# Support for rounding modes in Float64 is provided by adapting
+# Support for rounding modes in Float64 is provided by modifying
 # the code of https://github.com/orkolorko/SetRoundingLLVM.jl
 # by Isaia Nisoli [https://github.com/orkolorko]
 #
@@ -34,7 +34,7 @@
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 # SOFTWARE.
 
-# The code has been adapted (note comments and changes explained below).
+# The code has been modified (note commented lines and changes explained below).
 
 #module SetRoundingLLVM
 
@@ -93,7 +93,7 @@ Available modes are:
 """
 llvm_setrounding(rounding::RoundingMode) = ccall("llvm.set.rounding", llvmcall, Cvoid, (Int32, ), to_llvm(rounding))
 
-# Note (added):
+# Note (modified):
 # We use nospecialize to ensure that floating-point operations inside f() will
 # execute between two llvm.set.rounding intrinsics rather than
 # LLVM "hoisting" instructions. This does slow things down a little.
