@@ -4,7 +4,7 @@
 #   IB : BigFloat directed rounding        (Interval_Generic.jl)
 #
 # Note:
-# Assumes that this file is in rigorous/ folder.
+# Assumes that this file is in test/ folder.
 #
 # Run with (examples):
 # julia +1.10.1 test_interval.jl > test_interval_1_10_1.out
