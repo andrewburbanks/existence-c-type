@@ -64,7 +64,9 @@ const N::Int64 = 24
 
 ### Crude rounding (Fastest)
 
-The rounding model enabled in the demonstration notebook works with a wide variety of `Julia` versions. This mode is selected using the following flags near the top of the notebook (here, `RR` denotes the datatype to use for Representable Reals):
+The rounding model enabled in the demonstration notebook works with a wide variety of `Julia` versions. It works by computing the results of basic operations using IEEE-754 compliant floating-point arithmetic and then widening the resulting intervals by 1ULP at both ends. Care is taken when implementing more complicated operations, including integer powers, to ensure that rigorous enclosures are produced.
+
+This mode is selected using the following flags near the top of the notebook (here, `RR` denotes the datatype to use for Representable Reals):
 
 ```
 const RR = Float64
