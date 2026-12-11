@@ -28,6 +28,7 @@ The C-type scaling regularity occurs in a number of dynamical systems of interes
 * `dat/` - data files produced by successful run.
 * `fig/` - figures produced for publication.
 * `rigorous/` - Julia code adapting the framework of Eckmann, Koch, and Wittwer. This provides rigorous bounds for operations on balls of functions analytic on bidiscs.
+* `test/` - Some unit tests for the basic interval arithmetic implementations.
 * `ctype_proof_n24.ipynb` - Jupyter notebook that reproduces the proof.
 * `ctype_proof_n24.html` - static web page version of the notebook; download and open in a browser.
 
@@ -61,7 +62,7 @@ The homogeneous truncation degree for the polynomial part of the space is set us
 const N::Int64 = 24
 ```
 
-### Crude rounding
+### Crude rounding (Fastest)
 
 The rounding model enabled in the demonstration notebook works with a wide variety of `Julia` versions. This mode is selected using the following flags near the top of the notebook (here, `RR` denotes the datatype to use for Representable Reals):
 
@@ -88,7 +89,7 @@ Some of the figures in the paper are produced directly using the notebook. These
 const draw_figures = true
 ```
 
-### IEEE rounding modes and multiprecision via `BigFloat`
+### IEEE rounding modes and multiprecision via `BigFloat` (Slowest)
 
 For multiprecision support, and/or to use directed rounding modes, it is possible to use `BigFloat`. The relevant mode is selected via
 
