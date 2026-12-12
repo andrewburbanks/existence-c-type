@@ -83,6 +83,7 @@ end
 
 (+)(x::Interval, a::Union{RR, Int}) = x + Interval(a)
 (+)(a::Union{RR, Int}, x::Interval) = x + a
+
 (-)(x::Interval, a::Union{RR, Int}) = x+(-Interval(a))
 (-)(a::Union{RR, Int}, x::Interval) = -x+a
 
