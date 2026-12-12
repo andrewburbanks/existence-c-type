@@ -25,10 +25,11 @@ Interval arithmetic / additional:
 * `SetRoundingLLVM.jl`
 
 In this library, the following design choices were made in the interval arithmetic:
-* `==` stands for *same interval* so that `X==X` is true for all intervals.
-* `<`, `<=` stand for definitely-less-than and definitely-less-than-or-equals for enclosed values.
 * Only finite interval endpoints are allowed.
 * Empty intervals are not allowed.
+* `==` stands for *same interval* so that `X==X` is true for all intervals.
+* `<`, `<=` stand for definitely-less-than and definitely-less-than-or-equals for enclosed values.
+* We never perform minima, maxima, or sorting, on intervals, only on their relevant endpoints.
 
 Rectangles in the complex plane and coverings of circles, discs, bidiscs:
 * `Rectangle.jl` - rectangle enclosure of complex number
