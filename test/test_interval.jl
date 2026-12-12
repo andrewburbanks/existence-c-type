@@ -52,8 +52,7 @@ if VERSION <= v"1.10.1" && get(ENV, "SKIP_LLVM", "") != "1"
 @eval module IL
     const RR = Float64
     include(joinpath(@__DIR__, "../rigorous/Preliminaries.jl"))
-    #include(joinpath(@__DIR__, "../rigorous/Interval_Float64_LLVM.jl"))
-    include(joinpath(@__DIR__, "../rigorous/Interval_Float64_Emulated.jl"))
+    include(joinpath(@__DIR__, "../rigorous/Interval_Float64_LLVM.jl"))
 end
 else
     @info "LLVM version not loaded (Julia > 1.10.1 or SKIP_LLVM=1)"
@@ -100,6 +99,39 @@ mods = isdefined(@__MODULE__, :IL) ? (IA, IE, IL, IB) : (IA, IE, IB)
 for M in mods
     @eval M tenth_times(x) = x * (Interval(1) / Interval(10))
 end
+
+# ---------------------------------------------------------------------------------------
+# Care with constant arithmetic and LLVM
+# ---------------------------------------------------------------------------------------
+
+# In our earlier LLVM rounding model, the compiler evaluates constant arithmetic in
+# advance using round-to-nearest. As a result, when inside a function,
+# Interval(1)/Interval(10) returns [0.1, 0.1], and x * (Interval(1)/Interval(10)) misses
+# the desired x/10 sometimes. Interval(0.1) + Interval(0.2) and sqrt(Interval(2.0)) also
+# end up zero-width. This happens despite certain unit tests passing, do to the context.
+# Below we provide a test that makes this situation fail loudly.
+#
+# We have implemented a fix by providing Interval_Float64_Emulated.jl which makes use of
+# the EmulatedRounding.jl package provided by the Julia IntervalArithmetic team. This
+# emulates directed rounding by providing rounded versions of the standard operations.
+# So we rewrote a copy of the LLVM code using add_down, add_up, etc.
+
+for M in mods
+    @eval M begin
+        cf_add()  = Interval(2^53) + Interval(1)
+        cf_sub()  = Interval(2^53) - Interval(-1)
+        cf_mul()  = Interval(2^27 + 1) * Interval(2^27 + 1)
+        cf_div()  = Interval(1) / Interval(10)
+        cf_rec()  = iRec(Interval(10))
+        cf_sqr()  = sqr(Interval(2^27 + 1))
+        cf_pow()  = Interval(3)^40
+        cf_npow() = Interval(10)^-1
+        cf_vpow() = (p = -1; Interval(10)^p)
+        cf_sqrt() = sqrt(Interval(2))
+        cf_mix(x) = x * (Interval(1) / Interval(10))
+    end
+end
+
 
 # ---------------------------------------------------------------------------------------
 # Tests that must hold for any implementation with this API
@@ -163,25 +195,6 @@ function generic_tests(M::Module; argerr = ErrorException, lowprec = f -> f(),
         end
     end
 
-# ---------------------------------------------------------------------------------------
-# Care with constant arithmetic and LLVM
-# ---------------------------------------------------------------------------------------
-
-# In our earlier LLVM rounding model, the compiler evaluates constant arithmetic in
-# advance using round-to-nearest. As a result, when inside a function,
-# Interval(1)/Interval(10) returns [0.1, 0.1], and x * (Interval(1)/Interval(10)) misses
-# the desired x/10 sometimes. Interval(0.1) + Interval(0.2) and sqrt(Interval(2.0)) also
-# end up zero-width. This happens despite certain unit tests passing, do to the context.
-# Below we provide a test that makes this situation fail loudly.
-#
-# We have implemented a fix by providing Interval_Float64_Emulated.jl which makes use of
-# the EmulatedRounding.jl package provided by the Julia IntervalArithmetic team. This
-# emulates directed rounding by providing rounded versions of the standard operations.
-# So we rewrote a copy of the LLVM code using add_down, add_up, etc.
-
-    @testset "compiled call site: $M" begin #for M in mods
-        @test encl(M.tenth_times(M.Interval(1)), 1 // 10)
-    end
 
     # ======================================================================================
     @testset "construction and validation" begin
@@ -689,6 +702,28 @@ function generic_tests(M::Module; argerr = ErrorException, lowprec = f -> f(),
         @test @inferred(cube(x)) isa Interval
         @test @inferred(recip2(x)) isa Interval
     end
+    
+    @testset verbose=true "compiled call site: $M" begin
+        @test encl(M.tenth_times(M.Interval(1)), 1 // 10)
+    end
+
+@testset verbose=true "constant inputs" begin
+        n53 = R(2)^53 + 1
+        sq  = (R(2)^27 + 1)^2
+        @test encl(M.cf_add(), n53)
+        @test encl(M.cf_sub(), n53)
+        @test encl(M.cf_mul(), sq)
+        @test encl(M.cf_div(), 1 // 10)
+        @test encl(M.cf_rec(), 1 // 10)
+        @test encl(M.cf_sqr(), sq)
+        @test encl(M.cf_pow(), R(3)^40)
+        @test encl(M.cf_npow(), 1 // 10)
+        @test encl(M.cf_vpow(), 1 // 10)
+        z = M.cf_sqrt()
+        @test R(z.lo)^2 <= 2 <= R(z.hi)^2
+        @test encl(M.cf_mix(M.Interval(1)), 1 // 10)
+end
+
 end
 
 # ---------------------------------------------------------------------------------------
@@ -1347,7 +1382,7 @@ end
                 llvm_tests(IE)
             end
         end
-        @testset verbose=true "differential: nextfloat vs LLVM" begin
+        @testset verbose=true "differential: nextfloat vs Emulated" begin
             differential_tests(IA, IE)
         end
     end
