@@ -15,17 +15,17 @@
 #   * generic_tests(M; argerr)   API-level tests every correct implementation should pass
 #                                (enclosure against exact Rational{BigInt}, validation,
 #                                algebraic laws, ...). Run on every version.
-#   * nextfloat_tests(M)         specific to prevfloat/nextfloat widening.
+#   * widefloat_tests(M)         specific to prevfloat/nextfloat widening.
 #   * llvm_tests(M)              specific to directed rounding: results must be the TIGHTEST
 #                                Float64 enclosure (exact when representable).
 #   * bigfloat_tests(M)          specific to BigFloat: tightness and behaviour across precisions.
-#   * differential_tests(P, L)   compares nextfloat and LLVM versions on identical random inputs.
+#   * differential_tests(P, L)   compares widefloat and LLVM versions on identical random inputs.
 #   * differential_bigfloat_tests(P, L, B)
 #                                checks  B (256-bit) inside L inside P, and that L equals B
 #                                rounded outward to Float64 for single-rounding operations.
 #
 # `argerr` is the exception type thrown by argument checks (sqrt of a negative, nonnegative of
-# a negative interval, bound_quasi_power_2 preconditions). The nextfloat version uses
+# a negative interval, bound_quasi_power_2 preconditions). The widefloat version uses
 # error() (ErrorException); the LLVM version uses @assert (AssertionError).
 
 using Test
@@ -39,7 +39,7 @@ using Random
 module IW
     const RR = Float64
     include(joinpath(@__DIR__, "../rigorous/Preliminaries.jl"))
-    include(joinpath(@__DIR__, "../rigorous/Interval_Float64_next.jl"))
+    include(joinpath(@__DIR__, "../rigorous/Interval_Float64_wide.jl"))
 end
 
 @eval module IE
@@ -729,7 +729,7 @@ end
 # ---------------------------------------------------------------------------------------
 # Tests specific to Float64 with prevfloat/nextfloat widening
 # ---------------------------------------------------------------------------------------
-function nextfloat_tests(M::Module; ntrials::Int = 500, seed::Int = 7)
+function widefloat_tests(M::Module; ntrials::Int = 500, seed::Int = 7)
     Interval = M.Interval
     sqr = M.sqr
     rng = MersenneTwister(seed)
@@ -1349,7 +1349,7 @@ end
             generic_tests(IW)
         end
         @testset verbose=true "prevfloat/nextfloat specific tests" begin
-            nextfloat_tests(IW)
+            widefloat_tests(IW)
         end
     end
 
@@ -1366,7 +1366,7 @@ end
                 llvm_tests(IL)
             end
         end
-        @testset verbose=true "differential: nextfloat vs LLVM" begin
+        @testset verbose=true "differential: widefloat vs LLVM" begin
             differential_tests(IW, IL)
         end
     else
@@ -1382,7 +1382,7 @@ end
                 llvm_tests(IE)
             end
         end
-        @testset verbose=true "differential: nextfloat vs Emulated" begin
+        @testset verbose=true "differential: widefloat vs Emulated" begin
             differential_tests(IW, IE)
         end
     end
@@ -1401,13 +1401,13 @@ end
     end
 
     if have_L && have_B
-        @testset verbose=true "differential: BigFloat vs LLVM vs nextfloat" begin
+        @testset verbose=true "differential: BigFloat vs LLVM vs widefloat" begin
             differential_bigfloat_tests(IW, IL, IB)
         end
     end
 
     if have_E && have_B
-        @testset verbose=true "differential: BigFloat vs Emulated vs nextfloat" begin
+        @testset verbose=true "differential: BigFloat vs Emulated vs widefloat" begin
             differential_bigfloat_tests(IW, IE, IB)
         end
     end
