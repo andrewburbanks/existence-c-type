@@ -7,7 +7,7 @@
 In this library, **the following design choices were made in the interval arithmetic:**
 * Only finite interval endpoints are allowed.
 * Empty intervals are not allowed.
-* All intervals must be proper and closed, i.e., mathematically [a, b] with a<=b.
+* All intervals must be proper and closed, i.e., mathematically [lo, hi] with lo<=hi.
 * Intervals are immutable and the relevant constructors enforce the above.
 * `==` stands for *same interval* so that `X==X` is true for all intervals.
 * `<`, `<=` stand for definitely-less-than and definitely-less-than-or-equals for enclosed values.
