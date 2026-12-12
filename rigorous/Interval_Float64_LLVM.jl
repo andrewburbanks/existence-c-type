@@ -51,12 +51,14 @@ function in(x::Interval, y::Interval)
     y.lo <= x.lo && x.hi <= y.hi
 end
 
-function (==)(x::Interval, y::Interval)
-    (x.hi < y.lo || y.hi < x.lo) && return false
-    (x.lo == y.lo && x.hi == y.hi && x.lo == x.hi) && return true
-    error("(==)($x, $y) intervals not certainly equal or unequal")
-end
+# Certainly equal
+(==)(x::Interval, y::Interval) = x.lo == y.lo && x.hi == y.hi && x.lo == x.hi
 
+# Certainly less than or equal
+(<=)(x::Interval, y::Interval) = x.hi <= y.lo
+(>=)(x::Interval, y::Interval) = y <= x
+
+# Certainly less than / greater than
 (<)(x::Interval, y::Interval) = x.hi < y.lo
 (>)(x::Interval, y::Interval) = y < x
 
@@ -65,6 +67,12 @@ end
 
 (>)(x::Union{RR, Int}, y::Interval) = y<x
 (>)(x::Interval, y::Union{RR, Int}) = y<x
+
+(<=)(x::Union{RR, Int}, y::Interval) = x <= y.lo
+(<=)(x::Interval, y::Union{RR, Int}) = x.hi <= y
+
+(>=)(x::Union{RR, Int}, y::Interval) = y<=x
+(>=)(x::Interval, y::Union{RR, Int}) = y<=x
 
 function abs(x::Interval)
     if 0 in x
