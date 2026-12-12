@@ -28,12 +28,12 @@ Generic methods for both nonrigorous and rigorous versions:
 
 Interval arithmetic / minimal:
 * `Interval.jl`
-* `Interval_Float64_crude.jl` - using Float64 and rounding to prev/next float
+* `Interval_Float64_wide.jl` - using Float64 and rounding to prev/next float to widen intervals
 
 Interval arithmetic / additional:
-* `Interval_Generic.jl` - for use with BigFloat and IEEE directed rounding modes
-* `Interval_Float64_Emulated.jl` - replaces LLVM rounding modes by using EmulatedRounding package
-* `Interval_Float64_LLVM.jl` - if using Float64 with LLVM access to rounding modes (unsafe)
+* `Interval_BigFloat.jl` - for use with BigFloat and IEEE directed rounding modes
+* `Interval_Float64_emul.jl` - replaces LLVM rounding modes by using EmulatedRounding package
+* `Interval_Float64_llvm.jl` - if using Float64 with LLVM access to rounding modes (unsafe)
 * `SetRoundingLLVM.jl` - helper for accessing LLVM rounding modes
 
 Rectangles in the complex plane and coverings of circles, discs, bidiscs:
