@@ -1,4 +1,4 @@
-@assert RR == Float64
+RR == Float64 || error("Interval_Float64_LLVM.jl should only be imported with RR == Float64")
 
 # Support for rounding modes in Float64 is provided by adapting
 # the code of https://github.com/orkolorko/SetRoundingLLVM.jl
