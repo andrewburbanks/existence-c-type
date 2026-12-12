@@ -29,9 +29,9 @@ setprecision(RR, 53) do   # low precision, so that 2^53+1 is not representable
         lobound(n) < n < hibound(n) || error("BigFloat(::Int, mode) not valid for large Ints")
     end
     x = RR(-1)/3; n = 3
-    setrounding(RR, RoundDown); a = x^n
-    setrounding(RR, RoundUp);   b = x^n
-    setrounding(RR, RoundNearest)
+    a = setrounding(() -> x^n, RR, RoundDown)
+    b = setrounding(() -> x^n, RR, RoundUp)
+    #setrounding(RR, RoundNearest)
     a < b || error("BigFloat ^ does not honour the rounding mode")
 end
 
@@ -71,11 +71,9 @@ end
 absr(x::Interval) = Interval(RR(0), max(abs(x.lo), abs(x.hi)))
 
 function +(x::Interval, y::Interval)
-    setrounding(RR, RoundDown)
-    lo::RR = x.lo+y.lo
-    setrounding(RR, RoundUp)
-    hi::RR = x.hi+y.hi
-    setrounding(RR, RoundNearest)
+    lo::RR = setrounding(() -> x.lo+y.lo, RR, RoundDown)
+    hi::RR = setrounding(() -> x.hi+y.hi, RR, RoundUp)
+    #setrounding(RR, RoundNearest)
     Interval(lo, hi)
 end
 
@@ -88,11 +86,9 @@ end
 (-)(a::Union{RR, Int}, x::Interval) = -x+a
 
 function *(x::Interval, y::Interval)
-    setrounding(RR, RoundDown)
-    lo::RR = min(x.lo*y.lo, x.lo*y.hi, x.hi*y.lo, x.hi*y.hi)
-    setrounding(RR, RoundUp)
-    hi::RR = max(x.lo*y.lo, x.lo*y.hi, x.hi*y.lo, x.hi*y.hi)
-    setrounding(RR, RoundNearest)
+    lo::RR = setrounding(() -> min(x.lo*y.lo, x.lo*y.hi, x.hi*y.lo, x.hi*y.hi), RR, RoundDown)
+    hi::RR = setrounding(() -> max(x.lo*y.lo, x.lo*y.hi, x.hi*y.lo, x.hi*y.hi), RR, RoundUp)
+    #setrounding(RR, RoundNearest)
     Interval(lo, hi)
 end
 
@@ -103,11 +99,9 @@ function iRec(x::Interval)
     if 0 in x
         error("division by zero")
     else
-        setrounding(RR, RoundDown)
-        lo::RR = RR(1)/x.hi
-        setrounding(RR, RoundUp)
-        hi::RR = RR(1)/x.lo # this does not work correctly for Float64 LLVM
-        setrounding(RR, RoundNearest)
+        lo::RR = setrounding(() -> RR(1)/x.hi, RR, RoundDown)
+        hi::RR = setrounding(() -> RR(1)/x.lo, RR, RoundUp)
+        #setrounding(RR, RoundNearest)
         Interval(lo, hi)
     end
 end
@@ -130,35 +124,28 @@ function ^(x::Interval, n::Union{Int, UInt})
     n == 0 && return Interval(1)
     n < 0 && return Interval(1) / (x ^ -unsigned(n)) 
     if isodd(n) || x.lo >= 0
-        setrounding(RR, RoundDown)
-        a::RR = x.lo^n
-        setrounding(RR, RoundUp)
-        b::RR = x.hi^n
-        setrounding(RR, RoundNearest)
+        a::RR = setrounding(() -> x.lo^n, RR, RoundDown)
+        b::RR = setrounding(() -> x.hi^n, RR, RoundUp)
+        #setrounding(RR, RoundNearest)
         return Interval(a, b)
     elseif x.hi < 0
-        setrounding(RR, RoundDown)
-        c::RR = x.hi^n
-        setrounding(RR, RoundUp)
-        d::RR = x.lo^n
-        setrounding(RR, RoundNearest)
+        c::RR = setrounding(() -> x.hi^n, RR, RoundDown)
+        d::RR = setrounding(() -> x.lo^n, RR, RoundUp)
+        #setrounding(RR, RoundNearest)
         return Interval(c, d)
     else
-        setrounding(RR, RoundUp)
-        e::RR = x.lo^n
-        f::RR = x.hi^n
-        setrounding(RR, RoundNearest)
+        e::RR = setrounding(() -> x.lo^n, RR, RoundUp)
+        f::RR = setrounding(() -> x.hi^n, RR, RoundUp)
+        #setrounding(RR, RoundNearest)
         return Interval(0, max(e, f))
     end
 end
 
 function sqrt(x::Interval)
     x.lo >= RR(0) || error("sqrt($x) requires non-negative lower bound")
-    setrounding(RR, RoundDown)
-    a = Base.sqrt(x.lo)
-    setrounding(RR, RoundUp)
-    b = Base.sqrt(x.hi)
-    setrounding(RR, RoundNearest)
+    a = setrounding(() -> Base.sqrt(x.lo), RR, RoundDown)
+    b = setrounding(() -> Base.sqrt(x.hi), RR, RoundUp)
+    #setrounding(RR, RoundNearest)
     Interval(a, b)
 end
 
