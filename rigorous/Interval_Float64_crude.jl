@@ -42,7 +42,7 @@ in(x::Interval, y::Interval) = y.lo <= x.lo && x.hi <= y.hi
 same(x::Interval, y::Interval) = x.lo == y.lo && x.hi == y.hi
 
 # Certainly equal
-(==)(x::Interval, y::Interval) = x.lo == y.lo && x.hi == y.hi && x.lo == x.hi
+(==)(x::Interval, y::Interval) = x.lo == y.lo && x.hi == y.hi #&& x.lo == x.hi #temporary removal
 
 # Certainly less than or equal
 (<=)(x::Interval, y::Interval) = x.hi <= y.lo
