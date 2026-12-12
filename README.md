@@ -62,7 +62,7 @@ The homogeneous truncation degree for the polynomial part of the space is set us
 const N::Int64 = 24
 ```
 
-### Crude rounding (Fastest)
+### Crude rounding (Fastest/Default)
 
 The rounding model enabled in the demonstration notebook works with a wide variety of `Julia` versions. It works by computing the results of basic operations using IEEE-754 compliant floating-point arithmetic and then widening the resulting intervals by 1ULP at both ends. Care is taken when implementing more complicated operations, including integer powers, to ensure that rigorous enclosures are produced.
 
@@ -101,14 +101,27 @@ const RR = BigFloat; setprecision(BigFloat, 64) #example
 
 Note that when using datatypes other than `Float64`, the `use_crude_rounding` flag is ignored.
 
-### IEEE rounding modes via LLVM
+### EmulatedRounding replacing LLVM
 
-Code is also provided that uses `Float64` but makes `LLVM` calls for the relevant `IEEE` directed rounding modes. Note that this will only work with particular versions of `Julia`, typically those up to `1.10.1`, because access to rounding modes has been deprecated in some later versions due to concerns over compiler optimisations that violate enclosure. This mode is selected via
+A version of the code is provided that uses EmulatedRounding.jl from the Julia IntervalArithmetic package
+in order to replace LLVM rounding modes (below) with a safe alternative. At present, this is selected
+by
 
 ```
 const RR = Float64
 const use_crude_rounding = false
 ```
+
+Note: this model requires the EmulatedRounding package, installed via
+
+```
+using Pkg; Pkg.add("EmulatedRounding")
+```
+
+### IEEE rounding modes via LLVM
+
+Code is also provided that uses `Float64` but makes `LLVM` calls for the relevant `IEEE` directed rounding modes. Note that this will only work with particular versions of `Julia`, typically those up to `1.10.1`, because access to rounding modes has been deprecated in some later versions due to concerns over compiler optimisations that violate enclosure. At present, this model is deactivated: although care has been taken to
+prevent the Julia compiler from optimising-away rounding modes, this may still happen under certain circumstances.
 
 ## Publications
 
