@@ -1276,6 +1276,23 @@ function bigfloat_tests(M::Module; ntrials::Int = 300, seed::Int = 13)
         z = Interval(1e300) + Interval(1e300)
         @test encl(z, 2 * R(1e300))
     end
+
+	@testset "BigFloat inside a caller's setrounding: $mode" for mode in (RoundUp, RoundDown)
+        I = IB.Interval
+        tiny, a = BigFloat(2)^-300, BigFloat(2)^200 + 1     # exact inputs, inexact results
+        setrounding(BigFloat, mode) do
+            @test encl(I(1) + I(tiny), 1 + 1 // big(2)^300)
+            @test encl(I(1) - I(-tiny), 1 + 1 // big(2)^300)
+            @test encl(I(a) * I(a), (big(2)^200 + 1)^2 // 1)
+            @test encl(I(1) / I(3), 1 // 3)
+            @test encl(IB.iRec(I(3)), 1 // 3)
+            @test encl(I(3)^200, big(3)^200 // 1)
+            @test encl(I(3)^-1, 1 // 3)
+            z = sqrt(I(2))
+            @test R(z.lo)^2 <= 2 <= R(z.hi)^2
+            @test rounding(BigFloat) == mode                # caller's mode left alone
+        end
+    end
 end
 
 # ---------------------------------------------------------------------------------------
@@ -1342,22 +1359,6 @@ function differential_bigfloat_tests(P::Module, L::Module, B::Module;
     end
 end
 
-@testset "BigFloat inside a caller's setrounding: $mode" for mode in (RoundUp, RoundDown)
-    I = IB.Interval
-    tiny, a = BigFloat(2)^-300, BigFloat(2)^200 + 1     # exact inputs, inexact results
-    setrounding(BigFloat, mode) do
-        @test encl(I(1) + I(tiny), 1 + 1 // big(2)^300)
-        @test encl(I(1) - I(-tiny), 1 + 1 // big(2)^300)
-        @test encl(I(a) * I(a), (big(2)^200 + 1)^2 // 1)
-        @test encl(I(1) / I(3), 1 // 3)
-        @test encl(IB.iRec(I(3)), 1 // 3)
-        @test encl(I(3)^200, big(3)^200 // 1)
-        @test encl(I(3)^-1, 1 // 3)
-        z = sqrt(I(2))
-        @test R(z.lo)^2 <= 2 <= R(z.hi)^2
-        @test rounding(BigFloat) == mode                # caller's mode left alone
-    end
-end
 
 # ---------------------------------------------------------------------------------------
 @testset verbose=true "Interval implementations" begin
