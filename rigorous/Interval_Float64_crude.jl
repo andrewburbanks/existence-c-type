@@ -38,31 +38,20 @@ in(a::Number, x::Interval) = x.lo <= a <= x.hi
 # subset
 in(x::Interval, y::Interval) = y.lo <= x.lo && x.hi <= y.hi
 
-# same interval (does *not* mean that enclosed values are certainly equal)
-same(x::Interval, y::Interval) = x.lo == y.lo && x.hi == y.hi
+# define == to mean same interval (does not imply definitely equals for enclosed quantities) 
+(==)(x::Interval, y::Interval) = x.lo == y.lo && x.hi == y.hi
 
-# Certainly equal
-(==)(x::Interval, y::Interval) = x.lo == y.lo && x.hi == y.hi #&& x.lo == x.hi #temporary removal
-
-# Certainly less than or equal
+# certainly less than or equal
 (<=)(x::Interval, y::Interval) = x.hi <= y.lo
-(>=)(x::Interval, y::Interval) = y <= x
-
-# Certainly less than / greater than
-(<)(x::Interval, y::Interval) = x.hi < y.lo
-(>)(x::Interval, y::Interval) = y < x
-
-(<)(x::Union{RR, Int}, y::Interval) = x < y.lo
-(<)(x::Interval, y::Union{RR, Int}) = x.hi < y
-
-(>)(x::Union{RR, Int}, y::Interval) = y<x
-(>)(x::Interval, y::Union{RR, Int}) = y<x
 
 (<=)(x::Union{RR, Int}, y::Interval) = x <= y.lo
 (<=)(x::Interval, y::Union{RR, Int}) = x.hi <= y
 
-(>=)(x::Union{RR, Int}, y::Interval) = y<=x
-(>=)(x::Interval, y::Union{RR, Int}) = y<=x
+# certainly less than
+(<)(x::Interval, y::Interval) = x.hi < y.lo
+
+(<)(x::Union{RR, Int}, y::Interval) = x < y.lo
+(<)(x::Interval, y::Union{RR, Int}) = x.hi < y
 
 function abs(x::Interval)
     if 0 in x
