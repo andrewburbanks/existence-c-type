@@ -5,7 +5,7 @@
 #   IB : BigFloat directed rounding        (Interval_BigFloat.jl)
 #
 # Note:
-# Assumes that this file is in rigorous/ folder.
+# Assumes that rigorous framework files are in ../rigorous/ folder.
 #
 # Run with (examples):
 # julia +1.10.1 test_interval.jl > test_interval_1_10_1.out
@@ -16,17 +16,15 @@
 #                                (enclosure against exact Rational{BigInt}, validation,
 #                                algebraic laws, ...). Run on every version.
 #   * widefloat_tests(M)         specific to prevfloat/nextfloat widening.
+#   * emul_tests(M)              specific to directed rounding: results must be the TIGHTEST
+#                                Float64 enclosure (exact when representable).
 #   * llvm_tests(M)              specific to directed rounding: results must be the TIGHTEST
 #                                Float64 enclosure (exact when representable).
 #   * bigfloat_tests(M)          specific to BigFloat: tightness and behaviour across precisions.
-#   * differential_tests(P, L)   compares widefloat and LLVM versions on identical random inputs.
-#   * differential_bigfloat_tests(P, L, B)
-#                                checks  B (256-bit) inside L inside P, and that L equals B
+#   * differential_tests(W, E|L)   compares widefloat and emul/LLVM versions on identical random inputs.
+#   * differential_bigfloat_tests(W, E|L, B)
+#                                checks  B (256-bit) inside E|L inside W, and that E|L equals B
 #                                rounded outward to Float64 for single-rounding operations.
-#
-# `argerr` is the exception type thrown by argument checks (sqrt of a negative, nonnegative of
-# a negative interval, bound_quasi_power_2 preconditions). The widefloat version uses
-# error() (ErrorException); the LLVM version uses @assert (AssertionError).
 
 using Test
 using Random
@@ -34,7 +32,7 @@ using Random
 @show VERSION Base.JLOptions().opt_level Base.JLOptions().check_bounds Base.JLOptions().can_inline Base.JLOptions().code_coverage
 
 # ---------------------------------------------------------------------------------------
-# Loading the implementations (edit file names/paths). Mirrors what Prelminaries.jl does.
+# Loading the implementations
 # ---------------------------------------------------------------------------------------
 module IW
     const RR = Float64
@@ -61,7 +59,7 @@ end
 module IB
     const RR = BigFloat
     include(joinpath(@__DIR__, "../rigorous/Preliminaries.jl"))
-    include(joinpath(@__DIR__, "../rigorous/Interval_BigFloat.jl"))    # <-- adjust
+    include(joinpath(@__DIR__, "../rigorous/Interval_BigFloat.jl"))
     
     # ---- TEST-ONLY conveniences, so the shared suite can use Float64 literals -------------
     # (the BigFloat Interval only accepts BigFloat/Int arguments; Float64 -> BigFloat is exact
@@ -115,6 +113,7 @@ end
 # the EmulatedRounding.jl package provided by the Julia IntervalArithmetic team. This
 # emulates directed rounding by providing rounded versions of the standard operations.
 # So we rewrote a copy of the LLVM code using add_down, add_up, etc.
+# The following are used later to check for constant-folding.
 
 for M in mods
     @eval M begin
