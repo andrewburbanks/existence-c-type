@@ -27,6 +27,7 @@ Interval arithmetic / additional:
 In this library, **the following design choices were made in the interval arithmetic:**
 * Only finite interval endpoints are allowed.
 * Empty intervals are not allowed.
+* All interval must be proper and closed, i.e., mathematically [a, b] with a<=b.
 * `==` stands for *same interval* so that `X==X` is true for all intervals.
 * `<`, `<=` stand for definitely-less-than and definitely-less-than-or-equals for enclosed values.
 * We never perform minima, maxima, or sorting, on intervals, only on their relevant endpoints.
