@@ -71,7 +71,7 @@ This mode is selected using the following flags near the top of the notebook (he
 
 ```
 const RR = Float64
-const use_crude_rounding = true
+const float_rounding = "wide"
 ```
 
 ### Using previously-computed results
@@ -110,7 +110,7 @@ by
 
 ```
 const RR = Float64
-const use_crude_rounding = false
+const float_rounding = "emul"
 ```
 
 Note: this model requires the EmulatedRounding package, installed via
