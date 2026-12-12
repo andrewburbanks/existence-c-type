@@ -179,7 +179,7 @@ function generic_tests(M::Module; argerr = ErrorException, lowprec = f -> f(),
 # emulates directed rounding by providing rounded versions of the standard operations.
 # So we rewrote a copy of the LLVM code using add_down, add_up, etc.
 
-    @testset "compiled call site: $M" begin
+    @testset "compiled call site: $M" begin #for M in mods
         @test encl(M.tenth_times(M.Interval(1)), 1 // 10)
     end
 
