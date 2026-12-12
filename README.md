@@ -39,6 +39,7 @@ We have used `Julia 1.10.1` for the results included here. We have also tested o
 * `Plots`, `LaTeXStrings`
 * `GenericSchur`
 * `IJulia` (to ensure the relevant kernel is available via Jupyter)
+* `EmulatedRounding` (if this arithmetic model is chosen)
 
 ## Getting Started
 
