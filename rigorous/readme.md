@@ -2,6 +2,16 @@
 
 > Implements rigorous enclosures for computations involving intervals, rectangles, and balls of functions analytic on bidisc domains.
 
+## Notes
+
+In this library, **the following design choices were made in the interval arithmetic:**
+* Only finite interval endpoints are allowed.
+* Empty intervals are not allowed.
+* All intervals must be proper and closed, i.e., mathematically [a, b] with a<=b.
+* `==` stands for *same interval* so that `X==X` is true for all intervals.
+* `<`, `<=` stand for definitely-less-than and definitely-less-than-or-equals for enclosed values.
+* We never perform minima, maxima, or sorting, on intervals, only on their relevant endpoints.
+
 ## Important components
 
 Preliminary:
@@ -23,14 +33,6 @@ Interval arithmetic / additional:
 * `Interval_Generic.jl` - for use with BigFloat and IEEE directed rounding modes
 * `Interval_Float64_LLVM.jl` - if using Float64 with LLVM access to rounding modes
 * `SetRoundingLLVM.jl`
-
-In this library, **the following design choices were made in the interval arithmetic:**
-* Only finite interval endpoints are allowed.
-* Empty intervals are not allowed.
-* All intervals must be proper and closed, i.e., mathematically [a, b] with a<=b.
-* `==` stands for *same interval* so that `X==X` is true for all intervals.
-* `<`, `<=` stand for definitely-less-than and definitely-less-than-or-equals for enclosed values.
-* We never perform minima, maxima, or sorting, on intervals, only on their relevant endpoints.
 
 Rectangles in the complex plane and coverings of circles, discs, bidiscs:
 * `Rectangle.jl` - rectangle enclosure of complex number
