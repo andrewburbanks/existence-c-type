@@ -119,10 +119,9 @@ Note: this model requires the EmulatedRounding package, installed via
 using Pkg; Pkg.add("EmulatedRounding")
 ```
 
-### IEEE rounding modes via LLVM
+### IEEE rounding modes via LLVM (Only on supported Julia versions)
 
-Code is also provided that uses `Float64` but makes `LLVM` calls for the relevant `IEEE` directed rounding modes. Note that this will only work with particular versions of `Julia`, typically those up to `1.10.1`, because access to rounding modes has been deprecated in some later versions due to concerns over compiler optimisations that violate enclosure. At present, this model is deactivated: although care has been taken to
-prevent the Julia compiler from optimising-away rounding modes, it is possible that this may still happen under certain circumstances.
+Code is also provided that uses `Float64` but makes `LLVM` calls for the relevant `IEEE` directed rounding modes. Note that this will only work with particular versions of `Julia`, typically those up to `1.10.1`, because access to rounding modes has been deprecated in some later versions due to concerns over compiler optimisations that violate enclosure. At present, this model is deactivated, but can be used as a drop-in replacement for the EmulatedRounding version above (on Julia versions that support LLVM access, e.g., 1.10.1). Care has been taken to prevent the Julia compiler from optimising-away rounding modes.
 
 ## Publications
 
