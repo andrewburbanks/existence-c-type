@@ -6,46 +6,46 @@ VERSION = v"1.13.4"
 (Base.JLOptions()).can_inline = 1
 (Base.JLOptions()).code_coverage = 0
 Test Summary:                                                                                  |   Pass   Total   Time
-Interval implementations                                                                       | 229770  229770  43.0s
-  prevfloat/nextfloat crude/fast rounding (IA)                                                 |  64474   64474  14.3s
-    generic (API-level) tests                                                                  |  54431   54431  13.2s
-      compiled call site: Main.IA                                                              |      1       1   0.1s
+Interval implementations                                                                       | 229803  229803  44.2s
+  prevfloat/nextfloat crude/fast rounding (IA)                                                 |  64485   64485  14.4s
+    generic (API-level) tests                                                                  |  54442   54442  13.4s
       construction and validation                                                              |     15      15   0.0s
       construction from large Ints is outward rounded                                          |      9       9   0.0s
       membership, subset, equality                                                             |     13      13   0.0s
       ordering comparisons                                                                     |     18      18   0.0s
       unary operations                                                                         |   4027    4027   0.1s
-      binary arithmetic: enclosure of exact results (random)                                   |   8000    8000   0.1s
+      binary arithmetic: enclosure of exact results (random)                                   |   8000    8000   0.2s
       reciprocal                                                                               |    504     504   0.0s
       division by intervals containing zero is an error                                        |      9       9   0.0s
       mixed Interval/scalar operations (Int and Float64)                                       |   7980    7980   0.1s
-      sign-case combinations (hand-picked classes)                                             |   1225    1225   0.2s
+      sign-case combinations (hand-picked classes)                                             |   1225    1225   0.1s
       documented use: enclosing 1/10 by Interval(1)/Interval(10)                               |      2       2   0.0s
       algebraic properties                                                                     |   4000    4000   0.0s
       inclusion isotonicity                                                                    |   3500    3500   0.0s
-      squaring                                                                                 |   3504    3504   0.1s
+      squaring                                                                                 |   3504    3504   0.2s
       integer powers                                                                           |  17056   17056   0.0s
       sqrt                                                                                     |   2007    2007   0.0s
       hull                                                                                     |   2505    2505   0.1s
       matrix * interval                                                                        |     18      18   0.3s
       bound_quasi_power_2                                                                      |     28      28   0.0s
       type stability                                                                           |     10      10   0.0s
-    prevfloat/nextfloat specific tests                                                         |  10043   10043   1.1s
+      compiled call site: Main.IA                                                              |      1       1   0.0s
+      constant inputs                                                                          |     11      11   0.0s
+    prevfloat/nextfloat specific tests                                                         |  10043   10043   1.0s
       widening characterisation (documents current behaviour)                                  |     12      12   0.0s
       0.1 + 0.2 and point-interval pitfalls                                                    |      5       5   0.0s
       tightness: at most a few ulps wider than the exact range                                 |  10000   10000   0.3s
       overflow is detected                                                                     |     12      12   0.0s
       underflow and subnormals are enclosed                                                    |      6       6   0.0s
       zero handling                                                                            |      8       8   0.0s
-  EmulatedRounding (IE)                                                                        |  61978   61978  13.4s
-    generic (API-level) tests                                                                  |  54431   54431  12.2s
-      compiled call site: Main.IE                                                              |      1       1   0.1s
+  EmulatedRounding (IE)                                                                        |  61989   61989  13.8s
+    generic (API-level) tests                                                                  |  54442   54442  12.6s
       construction and validation                                                              |     15      15   0.0s
       construction from large Ints is outward rounded                                          |      9       9   0.0s
       membership, subset, equality                                                             |     13      13   0.0s
       ordering comparisons                                                                     |     18      18   0.0s
       unary operations                                                                         |   4027    4027   0.1s
-      binary arithmetic: enclosure of exact results (random)                                   |   8000    8000   0.1s
+      binary arithmetic: enclosure of exact results (random)                                   |   8000    8000   0.2s
       reciprocal                                                                               |    504     504   0.0s
       division by intervals containing zero is an error                                        |      9       9   0.0s
       mixed Interval/scalar operations (Int and Float64)                                       |   7980    7980   0.1s
@@ -54,12 +54,14 @@ Interval implementations                                                        
       algebraic properties                                                                     |   4000    4000   0.0s
       inclusion isotonicity                                                                    |   3500    3500   0.0s
       squaring                                                                                 |   3504    3504   0.2s
-      integer powers                                                                           |  17056   17056   0.1s
+      integer powers                                                                           |  17056   17056   0.0s
       sqrt                                                                                     |   2007    2007   0.0s
       hull                                                                                     |   2505    2505   0.1s
       matrix * interval                                                                        |     18      18   0.1s
       bound_quasi_power_2                                                                      |     28      28   0.0s
       type stability                                                                           |     10      10   0.0s
+      compiled call site: Main.IE                                                              |      1       1   0.0s
+      constant inputs                                                                          |     11      11   0.0s
     directed-rounding specific tests                                                           |   7547    7547   1.1s
       exactly representable results are not widened                                            |   1514    1514   0.0s
       inexact results are exactly one ulp wide                                                 |      7       7   0.0s
@@ -68,14 +70,13 @@ Interval implementations                                                        
       underflow and subnormals are enclosed tightly                                            |      5       5   0.0s
       rounding mode does not leak out of Interval operations                                   |      2       2   0.0s
       Float64 rounding mode restored after errors                                              |      8       8   0.0s
-  differential: nextfloat vs LLVM                                                              |  22149   22149   0.7s
+  differential: nextfloat vs Emulated                                                          |  22149   22149   0.7s
     single-rounding operations: Main.IE is inside Main.IA, at most 1 float step apart          |   7000    7000   0.1s
     compound operations: Main.IE is inside Main.IA                                             |   8326    8326   0.0s
     rounding-free operations agree exactly                                                     |   6818    6818   0.0s
     quasi-power bound: Main.IE is inside Main.IA                                               |      5       5   0.0s
-  BigFloat (IB)                                                                                |  72769   72769  14.3s
-    generic (API-level) tests                                                                  |  54407   54407  13.1s
-      compiled call site: Main.IB                                                              |      1       1   0.1s
+  BigFloat (IB)                                                                                |  72780   72780  15.0s
+    generic (API-level) tests                                                                  |  54418   54418  13.8s
       construction and validation                                                              |     15      15   0.0s
       construction from large Ints is outward rounded                                          |      9       9   0.1s
       membership, subset, equality                                                             |     13      13   0.0s
@@ -88,7 +89,7 @@ Interval implementations                                                        
       sign-case combinations (hand-picked classes)                                             |   1225    1225   0.2s
       documented use: enclosing 1/10 by Interval(1)/Interval(10)                               |      2       2   0.0s
       algebraic properties                                                                     |   4000    4000   0.0s
-      inclusion isotonicity                                                                    |   3500    3500   0.1s
+      inclusion isotonicity                                                                    |   3500    3500   0.2s
       squaring                                                                                 |   3504    3504   0.0s
       integer powers                                                                           |  17032   17032   0.1s
       sqrt                                                                                     |   2007    2007   0.0s
@@ -96,14 +97,16 @@ Interval implementations                                                        
       matrix * interval                                                                        |     18      18   0.2s
       bound_quasi_power_2                                                                      |     28      28   0.0s
       type stability                                                                           |     10      10   0.0s
+      compiled call site: Main.IB                                                              |      1       1   0.0s
+      constant inputs                                                                          |     11      11   0.1s
     BigFloat specific tests                                                                    |  18362   18362   1.2s
       exactly representable results are not widened (default precision)                        |    909     909   0.0s
       inexact results are exactly one ulp wide, at every precision                             |     42      42   0.1s
-      tightness at low precision (so that rounding actually happens)                           |  12900   12900   0.3s
+      tightness at low precision (so that rounding actually happens)                           |  12900   12900   0.2s
       enclosure holds at assorted precisions                                                   |   4500    4500   0.2s
       rounding mode is restored (also after errors)                                            |      7       7   0.0s
       no overflow/underflow at Float64-extreme magnitudes                                      |      4       4   0.0s
-  differential: BigFloat vs Emulated vs nextfloat                                              |   8400    8400   0.4s
+  differential: BigFloat vs Emulated vs nextfloat                                              |   8400    8400   0.3s
     single-rounding ops: Main.IE == Main.IB rounded outward, and Main.IB in Main.IE in Main.IA |   1800    1800   0.0s
-    compound ops (division, powers, scalars): Main.IB in Main.IE in Main.IA                    |   5100    5100   0.1s
+    compound ops (division, powers, scalars): Main.IB in Main.IE in Main.IA                    |   5100    5100   0.0s
     BigFloat is essentially exact for point inputs                                             |   1500    1500   0.0s
