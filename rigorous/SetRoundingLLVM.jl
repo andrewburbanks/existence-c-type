@@ -102,7 +102,7 @@ llvm_setrounding(rounding::RoundingMode) = ccall("llvm.set.rounding", llvmcall, 
     old_rounding = llvm_rounding()
     llvm_setrounding(rounding)
     try 
-        return f()
+        return Base.inferencebarrier(f)()
     finally 
         llvm_setrounding(old_rounding)
     end
