@@ -42,7 +42,11 @@ function in(x::Interval, y::Interval)
     y.lo <= x.lo && x.hi <= y.hi
 end
 
-(==)(x::Interval, y::Interval) = x.lo == y.lo && x.hi == y.hi
+function (==)(x::Interval, y::Interval)
+    (x.hi < y.lo || y.hi < x.lo) && return false
+    (x.lo == y.lo && x.hi == y.hi && x.lo == x.hi) && return true
+    error("(==)($x, $y) intervals not certainly equal or unequal")
+end
 
 (<)(x::Interval, y::Interval) = x.hi < y.lo
 
