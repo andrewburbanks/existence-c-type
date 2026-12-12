@@ -31,7 +31,7 @@ Interval arithmetic / minimal:
 * `Interval_Float64_wide.jl` - using Float64 and rounding to prev/next float to widen intervals
 
 Interval arithmetic / additional:
-* `Interval_Float64_emul.jl` - replaces LLVM rounding modes by using EmulatedRounding package
+* `Interval_Float64_emul.jl` - replaces LLVM rounding modes by using RoundingEmulator package
 * `Interval_Float64_llvm.jl` - if using Float64 with LLVM access to rounding modes (unsafe)
 * `Interval_BigFloat.jl` - for use with BigFloat and IEEE directed rounding modes
 * `SetRoundingLLVM.jl` - helper for accessing LLVM rounding modes
