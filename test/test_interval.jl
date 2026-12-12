@@ -1,8 +1,8 @@
 # Unit tests for the Float64 Interval implementations:
-#   IA : prevfloat/nextfloat widening      (Interval_Float64_crude.jl)
-#   IE : EmulatedRounding replacing LLVM   (Interval_Float64_Emulated.jl)
-#   IL : LLVM directed rounding            (Interval_Float64_LLVM.jl)
-#   IB : BigFloat directed rounding        (Interval_Generic.jl)
+#   IW : nextfloat/prevfloat widening      (Interval_Float64_wide.jl)
+#   IE : EmulatedRounding replacing LLVM   (Interval_Float64_emul.jl)
+#   IL : LLVM directed rounding            (Interval_Float64_llvm.jl)
+#   IB : BigFloat directed rounding        (Interval_BigFloat.jl)
 #
 # Note:
 # Assumes that this file is in rigorous/ folder.
@@ -36,23 +36,23 @@ using Random
 # ---------------------------------------------------------------------------------------
 # Loading the implementations (edit file names/paths). Mirrors what Prelminaries.jl does.
 # ---------------------------------------------------------------------------------------
-module IA
+module IW
     const RR = Float64
     include(joinpath(@__DIR__, "../rigorous/Preliminaries.jl"))
-    include(joinpath(@__DIR__, "../rigorous/Interval_Float64_crude.jl"))
+    include(joinpath(@__DIR__, "../rigorous/Interval_Float64_next.jl"))
 end
 
 @eval module IE
     const RR = Float64
     include(joinpath(@__DIR__, "../rigorous/Preliminaries.jl"))
-    include(joinpath(@__DIR__, "../rigorous/Interval_Float64_Emulated.jl"))
+    include(joinpath(@__DIR__, "../rigorous/Interval_Float64_emul.jl"))
 end
 
 if VERSION <= v"1.10.1" && get(ENV, "SKIP_LLVM", "") != "1"
 @eval module IL
     const RR = Float64
     include(joinpath(@__DIR__, "../rigorous/Preliminaries.jl"))
-    include(joinpath(@__DIR__, "../rigorous/Interval_Float64_LLVM.jl"))
+    include(joinpath(@__DIR__, "../rigorous/Interval_Float64_llvm.jl"))
 end
 else
     @info "LLVM version not loaded (Julia > 1.10.1 or SKIP_LLVM=1)"
@@ -61,7 +61,7 @@ end
 module IB
     const RR = BigFloat
     include(joinpath(@__DIR__, "../rigorous/Preliminaries.jl"))
-    include(joinpath(@__DIR__, "../rigorous/Interval_Generic.jl"))    # <-- adjust
+    include(joinpath(@__DIR__, "../rigorous/Interval_BigFloat.jl"))    # <-- adjust
     
     # ---- TEST-ONLY conveniences, so the shared suite can use Float64 literals -------------
     # (the BigFloat Interval only accepts BigFloat/Int arguments; Float64 -> BigFloat is exact
@@ -95,7 +95,7 @@ R(x) = Rational{BigInt}(x)
 # Is the exact rational z inside the interval r?
 encl(r, z) = R(r.lo) <= z <= R(r.hi)
 
-mods = isdefined(@__MODULE__, :IL) ? (IA, IE, IL, IB) : (IA, IE, IB)
+mods = isdefined(@__MODULE__, :IL) ? (IW, IE, IL, IB) : (IW, IE, IB)
 for M in mods
     @eval M tenth_times(x) = x * (Interval(1) / Interval(10))
 end
@@ -1344,12 +1344,12 @@ end
 
 # ---------------------------------------------------------------------------------------
 @testset verbose=true "Interval implementations" begin
-    @testset verbose=true "prevfloat/nextfloat crude/fast rounding (IA)" begin
+    @testset verbose=true "prevfloat/nextfloat wide/fast rounding (IW)" begin
         @testset verbose=true "generic (API-level) tests" begin
-            generic_tests(IA)
+            generic_tests(IW)
         end
         @testset verbose=true "prevfloat/nextfloat specific tests" begin
-            nextfloat_tests(IA)
+            nextfloat_tests(IW)
         end
     end
 
@@ -1367,7 +1367,7 @@ end
             end
         end
         @testset verbose=true "differential: nextfloat vs LLVM" begin
-            differential_tests(IA, IL)
+            differential_tests(IW, IL)
         end
     else
         @info "SKIP_LLVM set: LLVM version and its differential tests skipped"
@@ -1383,7 +1383,7 @@ end
             end
         end
         @testset verbose=true "differential: nextfloat vs Emulated" begin
-            differential_tests(IA, IE)
+            differential_tests(IW, IE)
         end
     end
 
@@ -1402,13 +1402,13 @@ end
 
     if have_L && have_B
         @testset verbose=true "differential: BigFloat vs LLVM vs nextfloat" begin
-            differential_bigfloat_tests(IA, IL, IB)
+            differential_bigfloat_tests(IW, IL, IB)
         end
     end
 
     if have_E && have_B
         @testset verbose=true "differential: BigFloat vs Emulated vs nextfloat" begin
-            differential_bigfloat_tests(IA, IE, IB)
+            differential_bigfloat_tests(IW, IE, IB)
         end
     end
 end
