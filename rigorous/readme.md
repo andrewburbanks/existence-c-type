@@ -24,7 +24,7 @@ Interval arithmetic / additional:
 * `Interval_Float64_LLVM.jl` - if using Float64 with LLVM access to rounding modes
 * `SetRoundingLLVM.jl`
 
-In this library, the following design choices were made in the interval arithmetic:
+In this library, **the following design choices were made in the interval arithmetic:**
 * Only finite interval endpoints are allowed.
 * Empty intervals are not allowed.
 * `==` stands for *same interval* so that `X==X` is true for all intervals.
