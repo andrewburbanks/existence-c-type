@@ -1,4 +1,5 @@
-RR == Float64 || error("Crude/fast rounding is only designed for RR=Float64")
+RR == Float64 || error("Wide rounding is only designed for RR=Float64")
+!get_zero_subnormals() || error("Wide rounding is designed for get_zero_subnormals() == false")
 
 struct Interval
     lo::RR
