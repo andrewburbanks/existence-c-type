@@ -47,6 +47,9 @@ in(a::Number, x::Interval) = x.lo <= a <= x.hi
 # subset
 in(x::Interval, y::Interval) = y.lo <= x.lo && x.hi <= y.hi
 
+# same interval (does *not* mean that enclosed values are certainly equal)
+same(x::Interval, y::Interval) = x.lo == y.lo && x.hi == y.hi
+
 # Certainly equal
 (==)(x::Interval, y::Interval) = x.lo == y.lo && x.hi == y.hi && x.lo == x.hi
 
