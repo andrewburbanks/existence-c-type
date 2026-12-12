@@ -40,7 +40,7 @@ Rectangles in the complex plane and coverings of circles, discs, bidiscs:
 * `Rectangle.jl` - rectangle enclosure of complex number
 * `Cover.jl` - rectangle coverings
 
-Rigorous framework:
+Rigorous framework for functions analytic on bidiscs:
 * `Domain2.jl` - bidisc domains in two complex variables
 * `Trunc2.jl` - truncated power series with interval coefficients
 * `StdBall2.jl` - standard balls of functions (analytic on unit bidiscs)
