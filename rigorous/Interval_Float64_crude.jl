@@ -116,6 +116,7 @@ end
 
 #power using the above repeated squaring
 function russian_sqr(t::Interval, p::Union{Int, UInt})
+    p >= 0 || error("russian_sqr($t, $p): nonnegative exponents only")
     if p == 0
         return one(t)
     elseif p == 1
