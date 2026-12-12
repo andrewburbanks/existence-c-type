@@ -42,14 +42,10 @@ Interval(a::Union{RR, Int}) = Interval(lobound(a), hibound(a))
 Interval(i::Interval) = i
 
 # membership
-function in(a::Number, x::Interval)
-    x.lo <= a <= x.hi
-end
+in(a::Number, x::Interval) = x.lo <= a <= x.hi
 
 # subset
-function in(x::Interval, y::Interval)
-    y.lo <= x.lo && x.hi <= y.hi
-end
+in(x::Interval, y::Interval) = y.lo <= x.lo && x.hi <= y.hi
 
 # Certainly equal
 (==)(x::Interval, y::Interval) = x.lo == y.lo && x.hi == y.hi && x.lo == x.hi
