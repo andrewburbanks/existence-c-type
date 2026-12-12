@@ -1,10 +1,13 @@
 if RR == Float64
-    if use_crude_rounding
-        include("Interval_Float64_crude.jl")
+    if float_rounding == "wide"
+        include("Interval_Float64_wide.jl")
+    elseif float_rounding == "emul"
+        include("Interval_Float64_emul.jl")
+    elseif float_rounding == "llvm"
+        include("Interval_Float64_llvm.jl")
     else
-        include("Interval_Float64_Emulated.jl")
-        #include("Interval_Float64_LLVM.jl")
+        error("float_rounding: choose wide, emul, or llvm.")
     end
 else
-    include("Interval_Generic.jl")
+    include("Interval_BigFloat.jl")
 end
