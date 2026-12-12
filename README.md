@@ -116,7 +116,7 @@ const float_rounding = "emul"
 Note: this model requires the EmulatedRounding package, installed via
 
 ```
-using Pkg; Pkg.add("EmulatedRounding")
+using Pkg; Pkg.add("RoundingEmulator")
 ```
 
 ### IEEE rounding modes via LLVM (Only on supported Julia versions; potentially unsafe)
