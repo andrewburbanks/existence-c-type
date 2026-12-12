@@ -1,5 +1,5 @@
 ## Notes
-* Under Julia 1.10.1 the unit tests for LLVM rounding, in particular constant folding and compiler site, may fail on some systems. For this reason, we have provided the `wide` and `emul` rounding models instead, with `wide` suggested as the default.
+* Under Julia 1.10.1 the unit tests for LLVM rounding, in particular constant inputs and compiled call site, may fail on some systems (due to constant folding and other compiler optimisations). We have provided the `wide` and `emul` rounding models, with `wide` suggested as the default - these should pass all unit tests.
 
 ## Assumptions
 * If using `BigFloat`: The code will be run under multiprocessing, not with threads. (The rounding modes are safe at the per-process level.)
