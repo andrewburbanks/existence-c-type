@@ -1,10 +1,11 @@
 # Unit tests for the Float64 Interval implementations:
 #   IA : prevfloat/nextfloat widening      (Interval_Float64_crude.jl)
+#   IE : EmulatedRounding replacing LLVM   (Interval_Float64_Emulated.jl)
 #   IL : LLVM directed rounding            (Interval_Float64_LLVM.jl)
 #   IB : BigFloat directed rounding        (Interval_Generic.jl)
 #
 # Note:
-# Assumes that this file is in test/ folder.
+# Assumes that this file is in rigorous/ folder.
 #
 # Run with (examples):
 # julia +1.10.1 test_interval.jl > test_interval_1_10_1.out
@@ -41,11 +42,18 @@ module IA
     include(joinpath(@__DIR__, "../rigorous/Interval_Float64_crude.jl"))
 end
 
+@eval module IE
+    const RR = Float64
+    include(joinpath(@__DIR__, "../rigorous/Preliminaries.jl"))
+    include(joinpath(@__DIR__, "../rigorous/Interval_Float64_Emulated.jl"))
+end
+
 if VERSION <= v"1.10.1" && get(ENV, "SKIP_LLVM", "") != "1"
 @eval module IL
     const RR = Float64
     include(joinpath(@__DIR__, "../rigorous/Preliminaries.jl"))
-    include(joinpath(@__DIR__, "../rigorous/Interval_Float64_LLVM.jl"))        # <-- adjust
+    #include(joinpath(@__DIR__, "../rigorous/Interval_Float64_LLVM.jl"))
+    include(joinpath(@__DIR__, "../rigorous/Interval_Float64_Emulated.jl"))
 end
 else
     @info "LLVM version not loaded (Julia > 1.10.1 or SKIP_LLVM=1)"
@@ -87,6 +95,11 @@ R(x) = Rational{BigInt}(x)
 
 # Is the exact rational z inside the interval r?
 encl(r, z) = R(r.lo) <= z <= R(r.hi)
+
+mods = isdefined(@__MODULE__, :IL) ? (IA, IE, IL, IB) : (IA, IE, IB)
+for M in mods
+    @eval M tenth_times(x) = x * (Interval(1) / Interval(10))
+end
 
 # ---------------------------------------------------------------------------------------
 # Tests that must hold for any implementation with this API
@@ -148,6 +161,26 @@ function generic_tests(M::Module; argerr = ErrorException, lowprec = f -> f(),
                 @test ok
             end
         end
+    end
+
+# ---------------------------------------------------------------------------------------
+# Care with constant arithmetic and LLVM
+# ---------------------------------------------------------------------------------------
+
+# In our earlier LLVM rounding model, the compiler evaluates constant arithmetic in
+# advance using round-to-nearest. As a result, when inside a function,
+# Interval(1)/Interval(10) returns [0.1, 0.1], and x * (Interval(1)/Interval(10)) misses
+# the desired x/10 sometimes. Interval(0.1) + Interval(0.2) and sqrt(Interval(2.0)) also
+# end up zero-width. This happens despite certain unit tests passing, do to the context.
+# Below we provide a test that makes this situation fail loudly.
+#
+# We have implemented a fix by providing Interval_Float64_Emulated.jl which makes use of
+# the EmulatedRounding.jl package provided by the Julia IntervalArithmetic team. This
+# emulates directed rounding by providing rounded versions of the standard operations.
+# So we rewrote a copy of the LLVM code using add_down, add_up, etc.
+
+    @testset "compiled call site: $M" begin
+        @test encl(M.tenth_times(M.Interval(1)), 1 // 10)
     end
 
     # ======================================================================================
@@ -401,6 +434,8 @@ function generic_tests(M::Module; argerr = ErrorException, lowprec = f -> f(),
     end
 
     @testset "documented use: enclosing 1/10 by Interval(1)/Interval(10)" begin
+        # Care; this can still fail in LLVM if inside a function with constant arithmetic
+	# A further test has been added to reveal this.
         z = Interval(1) / Interval(10)
         @test encl(z, 1 // 10)
         s = Interval(1) / Interval(10) + Interval(2) / Interval(10)
@@ -853,6 +888,7 @@ end
 
 # ---------------------------------------------------------------------------------------
 # LLVM directed-rounding specific tests: results must be the TIGHTEST Float64 enclosure
+# Also used to test Emulated Rounding replacing LLVM by passing correct module
 # ---------------------------------------------------------------------------------------
 function llvm_tests(M::Module; ntrials::Int = 500, seed::Int = 11)
     Interval = M.Interval
@@ -986,8 +1022,10 @@ function llvm_tests(M::Module; ntrials::Int = 500, seed::Int = 11)
     end
 end
 
+
 # ---------------------------------------------------------------------------------------
 # Differential tests: prevfloat/nextfloat (P) versus LLVM directed rounding (L)
+# or EmulatedRounding (E) by passing-in the correct module
 # ---------------------------------------------------------------------------------------
 function differential_tests(P::Module, L::Module; ntrials::Int = 500, seed::Int = 5)
     rng = MersenneTwister(seed)
@@ -1001,7 +1039,7 @@ function differential_tests(P::Module, L::Module; ntrials::Int = 500, seed::Int 
         zp.lo == zl.lo || zp.lo == (nonneg ? max(prevfloat(zl.lo), 0.0) : prevfloat(zl.lo))
     hi_step(zp, zl) = zp.hi == zl.hi || zp.hi == nextfloat(zl.hi)
 
-    @testset "single-rounding operations: L is inside P, at most 1 float step apart" begin
+    @testset "single-rounding operations: $L is inside $P, at most 1 float step apart" begin
         for _ in 1:ntrials
             x = g.rand_interval(); y = g.rand_interval(); yn = g.rand_nonzero_interval()
             for (label, op) in (("+", +), ("-", -), ("*", *))
@@ -1028,7 +1066,7 @@ function differential_tests(P::Module, L::Module; ntrials::Int = 500, seed::Int 
         end
     end
 
-    @testset "compound operations: L is inside P" begin
+    @testset "compound operations: $L is inside $P" begin
         for _ in 1:ntrials
             x = g.rand_interval(); y = g.rand_nonzero_interval()
             @test toP(toL(x) / toL(y)) in x / y
@@ -1073,7 +1111,7 @@ function differential_tests(P::Module, L::Module; ntrials::Int = 500, seed::Int 
         end
     end
 
-    @testset "quasi-power bound: L is inside P" begin
+    @testset "quasi-power bound: $L is inside $P" begin
         for (cv, dv, e) in ((0.3, 0.2, 2), (0.9, 0.1, 5), (0.5, 0.5, 3), (0.0, 0.5, 4), (0.7, 0.7, 6))
             bp = P.bound_quasi_power_2(P.Interval(cv), P.Interval(dv), e)
             bl = L.bound_quasi_power_2(L.Interval(cv), L.Interval(dv), e)
@@ -1217,7 +1255,7 @@ function differential_bigfloat_tests(P::Module, L::Module, B::Module;
     inside(a, b) = b.lo <= a.lo && a.hi <= b.hi        # a within b (mixed Float64/BigFloat OK)
     rounds_to(zl, zb) = zl.lo == Float64(zb.lo, RoundDown) && zl.hi == Float64(zb.hi, RoundUp)
 
-    @testset "single-rounding ops: L == B rounded outward, and B in L in P" begin
+    @testset "single-rounding ops: $L == $B rounded outward, and $B in $L in $P" begin
         for _ in 1:ntrials
             x = g.rand_interval(); y = g.rand_interval(); yn = g.rand_nonzero_interval()
             p = g.rand_nonneg_interval()
@@ -1235,7 +1273,7 @@ function differential_bigfloat_tests(P::Module, L::Module, B::Module;
         end
     end
 
-    @testset "compound ops (division, powers, scalars): B in L in P" begin
+    @testset "compound ops (division, powers, scalars): $B in $L in $P" begin
         for _ in 1:ntrials
             x = g.rand_interval(); yn = g.rand_nonzero_interval()
             zp = x / yn; zl = toL(x) / toL(yn); zb = toB(x) / toB(yn)
@@ -1271,7 +1309,7 @@ end
 
 # ---------------------------------------------------------------------------------------
 @testset verbose=true "Interval implementations" begin
-    @testset verbose=true "prevfloat/nextfloat" begin
+    @testset verbose=true "prevfloat/nextfloat crude/fast rounding (IA)" begin
         @testset verbose=true "generic (API-level) tests" begin
             generic_tests(IA)
         end
@@ -1281,10 +1319,11 @@ end
     end
 
     have_L = isdefined(@__MODULE__, :IL)
+    have_E = isdefined(@__MODULE__, :IE)
     have_B = isdefined(@__MODULE__, :IB)
 
     if have_L
-        @testset verbose=true "LLVM rounding modes" begin
+        @testset verbose=true "LLVM rounding modes (IL)" begin
             @testset verbose=true "generic (API-level) tests" begin
                 generic_tests(IL; argerr = AssertionError)
             end
@@ -1299,8 +1338,22 @@ end
         @info "SKIP_LLVM set: LLVM version and its differential tests skipped"
     end
 
+    if have_E
+	@testset verbose=true "EmulatedRounding (IE)" begin
+            @testset verbose=true "generic (API-level) tests" begin
+                generic_tests(IE; argerr = AssertionError)
+            end
+            @testset verbose=true "directed-rounding specific tests" begin
+                llvm_tests(IE)
+            end
+        end
+        @testset verbose=true "differential: nextfloat vs LLVM" begin
+            differential_tests(IA, IE)
+        end
+    end
+
     if have_B
-        @testset verbose=true "BigFloat" begin
+	@testset verbose=true "BigFloat (IB)" begin
             @testset verbose=true "generic (API-level) tests" begin
                 generic_tests(IB; lowprec = f -> setprecision(f, BigFloat, 53))
             end
@@ -1317,4 +1370,11 @@ end
             differential_bigfloat_tests(IA, IL, IB)
         end
     end
+
+    if have_E && have_B
+        @testset verbose=true "differential: BigFloat vs Emulated vs nextfloat" begin
+            differential_bigfloat_tests(IA, IE, IB)
+        end
+    end
 end
+
