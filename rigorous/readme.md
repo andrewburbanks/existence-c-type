@@ -32,8 +32,9 @@ Interval arithmetic / minimal:
 
 Interval arithmetic / additional:
 * `Interval_Generic.jl` - for use with BigFloat and IEEE directed rounding modes
-* `Interval_Float64_LLVM.jl` - if using Float64 with LLVM access to rounding modes
-* `SetRoundingLLVM.jl`
+* `Interval_Float64_Emulated.jl` - replaces LLVM rounding modes by using EmulatedRounding package
+* `Interval_Float64_LLVM.jl` - if using Float64 with LLVM access to rounding modes (unsafe)
+* `SetRoundingLLVM.jl` - helper for accessing LLVM rounding modes
 
 Rectangles in the complex plane and coverings of circles, discs, bidiscs:
 * `Rectangle.jl` - rectangle enclosure of complex number
