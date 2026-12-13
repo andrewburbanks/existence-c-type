@@ -63,7 +63,7 @@ The homogeneous truncation degree for the polynomial part of the space is set us
 const N::Int64 = 24
 ```
 
-### Crude rounding (Fastest/Default)
+### Wide rounding (Fastest/Default)
 
 The rounding model enabled in the demonstration notebook works with a wide variety of `Julia` versions. It works by computing the results of basic operations using IEEE-754 compliant floating-point arithmetic and then widening the resulting intervals by 1ULP at both ends. Care is taken when implementing more complicated operations, including integer powers, to ensure that rigorous enclosures are produced.
 
@@ -82,7 +82,7 @@ Data files stored during this run are provided in the `dat/` folder. Loading the
 const use_precomputed = true
 ```
 
-Note: precomputed results are provided for `N=24` using `RR = Float64` and `use_crude_rounding = true`.
+Note: precomputed results are provided for `N=24` using `RR = Float64` and `float_rounding = "wide"`.
 
 ### Reproducing figures
 
@@ -100,7 +100,7 @@ For multiprecision support, and/or to use directed rounding modes, it is possibl
 const RR = BigFloat; setprecision(BigFloat, 64) #example
 ```
 
-Note that when using datatypes other than `Float64`, the `use_crude_rounding` flag is ignored.
+Note that when using datatypes other than `Float64`, the `float_rounding` variable is ignored.
 
 ### RoundingEmulator
 
@@ -122,6 +122,11 @@ using Pkg; Pkg.add("RoundingEmulator")
 ### IEEE rounding modes via LLVM (Only on supported Julia versions; potentially unsafe)
 
 Code is also provided that uses `Float64` but makes `LLVM` calls for the relevant `IEEE` directed rounding modes. Note that this will only work with particular versions of `Julia`, typically those up to `1.10.1`, because access to rounding modes has been deprecated in some later versions due to concerns over compiler optimisations. At present, this model is deactivated, but can be used as a drop-in replacement for the EmulatedRounding version above on Julia versions that support LLVM access to rounding modes (e.g., 1.10.1). Care has been taken to prevent the Julia compiler from optimising-away rounding modes, when using this model, however it is still possible that this can happen, for example via constant-folding.
+
+```
+const RR = Float64
+const float_rounding = "llvm"
+```
 
 ## Publications
 
