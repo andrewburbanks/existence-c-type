@@ -33,12 +33,10 @@ end
 (/)(x::Interval, z::Rectangle) = Rectangle(x)/z
 (+)(x::Interval, z::Rectangle) = z+x
 (-)(x::Interval, z::Rectangle) = -z+x
-    
-#
+
 (*)(z::Rectangle, x::RR) = z*Interval(x)
 (*)(x::RR, z::Rectangle) = z*x
 
-# we don't have sqrt of an interval yet.
 abs(z::Rectangle) = sqrt(nonnegative(z.re^2 + z.im^2))
 
 function (^)(z::Rectangle, p::Integer)
