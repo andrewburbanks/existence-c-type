@@ -759,6 +759,15 @@ function widefloat_tests(M::Module; ntrials::Int = 500, seed::Int = 7)
         @test R(z.hi) - ehi <= slack
     end
 
+	@testset "flush-to-zero is rejected" begin
+        set_zero_subnormals(true)
+        try
+            @test_throws ErrorException Interval(1.0)
+        finally
+            set_zero_subnormals(false)
+        end
+    end
+	
     @testset "widening characterisation (documents current behaviour)" begin
         z = Interval(1.0, 2.0) + Interval(3.0, 4.0)
         @test z.lo == prevfloat(4.0) && z.hi == nextfloat(6.0)
@@ -935,6 +944,15 @@ function llvm_tests(M::Module; ntrials::Int = 500, seed::Int = 11)
     function check_exact_tight(z, elo, ehi)
         @test R(z.lo) <= elo < R(nextfloat(z.lo))
         @test R(prevfloat(z.hi)) < ehi <= R(z.hi)
+    end
+
+	@testset "flush-to-zero is rejected" begin
+        set_zero_subnormals(true)
+        try
+            @test_throws ErrorException Interval(1.0)
+        finally
+            set_zero_subnormals(false)
+        end
     end
 
     @testset "exactly representable results are not widened" begin
