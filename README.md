@@ -28,7 +28,7 @@ The C-type scaling regularity occurs in a number of dynamical systems of interes
 * `dat/` - data files produced by successful run.
 * `fig/` - figures produced for publication.
 * `rigorous/` - Julia code adapting the framework of Eckmann, Koch, and Wittwer. This provides rigorous bounds for operations on balls of functions analytic on bidiscs.
-* `test/` - Some unit tests for the basic interval arithmetic implementations.
+* `test/` - Some unit tests for the basic interval arithmetic implementations together with their results.
 * `ctype_proof_n24_wide.ipynb` - Jupyter notebook that reproduces the proof.
 * `ctype_proof_n24_wide.html` - static web page version of the notebook; download and open in a browser.
 
