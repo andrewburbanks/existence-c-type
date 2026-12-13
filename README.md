@@ -102,9 +102,9 @@ const RR = BigFloat; setprecision(BigFloat, 64) #example
 
 Note that when using datatypes other than `Float64`, the `use_crude_rounding` flag is ignored.
 
-### EmulatedRounding replacing LLVM
+### RoundingEmulator
 
-A version of the code is provided that uses EmulatedRounding.jl from the Julia IntervalArithmetic package
+A version of the code is provided that uses RoundingEmulator from the Julia IntervalArithmetic package
 in order to replace LLVM rounding modes (below) with a safe alternative. At present, this is selected
 by
 
@@ -113,7 +113,7 @@ const RR = Float64
 const float_rounding = "emul"
 ```
 
-Note: this model requires the EmulatedRounding package, installed via
+Note: this model requires the RoundingEmulator package, installed via
 
 ```
 using Pkg; Pkg.add("RoundingEmulator")
