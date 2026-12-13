@@ -4,5 +4,5 @@
 
 ## Assumptions
 * If using `BigFloat`: The code will be run under multiprocessing, not with threads. (The rounding modes are safe at the per-process level.)
-* If using `wide` rounding: Flush-to-zero is not switched on. (The code checks this.)
+* If using `wide`, `llvm`, or `emul` rounding: Flush-to-zero is not switched on. (The code checks this at include-time. If desired, the check could be performed on Interval construction, but this would entail additional cost. For now, we leave it to the user not to change the setting, either deliberately or by activating a library that changes it.)
 
