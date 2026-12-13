@@ -133,7 +133,7 @@ Note that when using datatypes other than `Float64`, the `float_rounding` variab
 
 ### IEEE rounding modes via LLVM (Only on supported Julia versions; potentially unsafe)
 
-Code is also provided that uses `Float64` but makes `LLVM` calls for the relevant `IEEE` directed rounding modes. Note that this will only work with particular versions of `Julia`, typically those up to `1.10.1`, because access to rounding modes has been deprecated in some later versions due to concerns over compiler optimisations. At present, this model is deactivated, but can be used as a drop-in replacement for the EmulatedRounding version above on Julia versions that support LLVM access to rounding modes (e.g., 1.10.1). Care has been taken to prevent the Julia compiler from optimising-away rounding modes, when using this model, however it is still possible that this can happen, for example via constant-folding.
+Code is also provided that uses `Float64` but makes `LLVM` calls for the relevant `IEEE` directed rounding modes. Note that this will only work with particular versions of `Julia`, typically those up to `1.10.1`, because access to rounding modes has been deprecated in some later versions due to concerns over compiler optimisations. At present, this model is deactivated, but can be used as a drop-in replacement for the EmulatedRounding version above on Julia versions that support LLVM access to rounding modes (e.g., 1.10.1). Care has been taken to prevent the Julia compiler from optimising-away rounding modes, when using this model, however it is still possible that this can happen, for example via constant-folding. (LLVM rounding mode access is considerably slower than using emulated rounding or wide rounding.)
 
 ```
 const RR = Float64
