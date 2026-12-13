@@ -98,6 +98,7 @@ llvm_setrounding(rounding::RoundingMode) = ccall("llvm.set.rounding", llvmcall, 
 # execute between two llvm.set.rounding intrinsics rather than
 # LLVM "hoisting" instructions. This does slow things down a little.
 
+# Important changes: noinline, nospecialize, inferencebarrier
 @noinline function llvm_setrounding(@nospecialize(f::Function), rounding::RoundingMode)
     old_rounding = llvm_rounding()
     llvm_setrounding(rounding)
