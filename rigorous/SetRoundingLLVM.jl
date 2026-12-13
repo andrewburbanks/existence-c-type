@@ -109,11 +109,13 @@ llvm_setrounding(rounding::RoundingMode) = ccall("llvm.set.rounding", llvmcall, 
     end
 end
 
+# The following messages were given in the original implementation.
+# We reproduce them here, but label them as legacy messages and direct the user to unit test results.
 function __init__()
     if Sys.iswindows()
-        @warn "The multithread behavior is not guaranteed"
+        @warn "(SetRoundingLLVM legacy message: The multithread behavior is not guaranteed)"
     else 
-        @info "Multithread tests run fine on this platform"
+        @info "(SetRoundingLLVM legacy message: Multithread tests run fine on this platform)"
     end
 end
 
