@@ -43,7 +43,7 @@ We have used `Julia 1.10.1` for the results included here. We have also tested o
 
 ## Getting Started
 
-The included `Jupyter` notebook `ctype_proof_n24.ipynb` provides the code and results from running the proof with (homogeneous) truncation degree `N=24` using crude (fast) outward rounding of upper and lower interval bounds on basic operations by 1ULP to the next and previous `Float64` floats (and carefully implemented versions of more complicated operations).
+The included `Jupyter` notebook `ctype_proof_n24.ipynb` provides the code and results from running the proof with (homogeneous) truncation degree `N=24` using `wide` (fast) outward rounding of upper and lower interval bounds on basic operations by 1ULP to the next and previous `Float64` floats (and carefully implemented versions of more complicated operations).
 
 Note: the file `ctype_proof_n24.html` is a static web page version of the notebook (and its output) that can be downloaded and opened with a web browser, so that Jupyter (and Julia) do not need to be installed in order to see the results.
 
@@ -144,7 +144,7 @@ Ideas and comments are welcome. Please email the corresponding author.
 
 ## Notes
 
-As indicated above, when using `Float64` as the type for Representable Reals, LLVM access to rounding modes will only work in versions of Julia that provide access to it; Set `use_crude_rounding = true` in order to avoid LLVM use if needed. This does not affect `BigFloat` which provides its own directed rounding modes.
+As indicated above, when using `Float64` as the type for Representable Reals, LLVM access to rounding modes will only work in versions of Julia that provide access to it and is potentially unsafe; Set `float_rounding = "wide"` (fastest) or `float_rounding = "emul"` in order to avoid LLVM use. This does not affect `BigFloat` (slowest) which provides its own directed rounding modes.
 
 ## Change log
 
