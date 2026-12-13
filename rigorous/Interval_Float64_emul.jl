@@ -1,4 +1,5 @@
 RR == Float64 || error("Interval_Float64_Emulated.jl should only be imported with RR == Float64")
+!get_zero_subnormals() || error("expected get_zero_subnormals() == false")
 
 # We use RoundingEmulator.jl to simulate rounding modes.
 
