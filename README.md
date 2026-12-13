@@ -96,6 +96,8 @@ const use_precomputed = true
 
 Note: precomputed results are provided for `N=24` using `RR = Float64` and `float_rounding = "wide"`.
 
+Note: files serialized in one Julia version may not be compatible with another Julia versions.
+
 ### Reproducing figures
 
 Some of the figures in the paper are produced directly using the notebook. These are written to the `fig/` folder. The following flag is used to enable reproduction of the figures
