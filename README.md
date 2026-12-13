@@ -51,10 +51,10 @@ Notebooks can either be run interactively, by launching Jupyter and loading the 
 jupyter notebook
 ```
 
-or by using nbconvert to execute the notebook non-interatively (once it has been edited for desired settings):
+or by using nbconvert to execute the notebook non-interatively (once it has been edited for desired settings), for example (edit to match your file names):
 
 ```
-jupyter nbconvert --execute --to notebook --output ctype_proof_n24_wide_out.ipynb ctype_proof_n24_wide.ipynb
+jupyter nbconvert --execute --to notebook --output ctype_proof_n24_out.ipynb ctype_proof_n24.ipynb
 ```
 
 Note: the file `ctype_proof_n24_wide.html` is a static web page version of the notebook (and its output) that can be downloaded and opened with a web browser, so that Jupyter (and Julia) do not need to be installed in order to see the results. The output from runs with other arithmetic models are also provided.
