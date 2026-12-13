@@ -11,7 +11,7 @@ In this library, **the following design choices were made in the interval arithm
 * Intervals are immutable and the relevant constructors enforce the above.
 * `==` stands for *same interval* so that `X==X` is true for all intervals.
 * `<`, `<=` stand for definitely-less-than and definitely-less-than-or-equals for enclosed values.
-* We never perform minima, maxima, or sorting, on intervals, only on their relevant endpoints.
+* We never perform minima, maxima, hashing or sorting, on intervals, only on their relevant endpoints.
 
 ## Important components
 
