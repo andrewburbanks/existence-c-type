@@ -28,7 +28,7 @@ Generic methods for both nonrigorous and rigorous versions:
 
 Interval arithmetic / minimal:
 * `Interval.jl` - automatically loads the selected interval arithmetic model from those below
-* `Interval_Float64_wide.jl` - using Float64 and rounding to prev/next float to widen intervals
+* `Interval_Float64_wide.jl` - using Float64 and rounding to prev/next float to widen intervals (default)
 
 Interval arithmetic / additional:
 * `Interval_Float64_emul.jl` - replaces LLVM rounding modes by using RoundingEmulator package
