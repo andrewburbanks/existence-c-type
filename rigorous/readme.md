@@ -30,7 +30,7 @@ Interval arithmetic / minimal:
 * `Interval.jl` - automatically loads the selected interval arithmetic model from those below
 * `Interval_Float64_wide.jl` - using Float64 and prev/next float to widen intervals (default)
 
-Interval arithmetic / additional:
+Interval arithmetic / optional:
 * `Interval_Float64_emul.jl` - replaces rounding modes by using RoundingEmulator package
 * `Interval_Float64_llvm.jl` - using Float64 with LLVM access to rounding modes (potentially unsafe)
 * `Interval_BigFloat.jl` - for use with BigFloat and IEEE directed rounding modes
