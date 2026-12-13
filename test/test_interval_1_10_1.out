@@ -5,9 +5,9 @@ VERSION = v"1.10.1"
 (Base.JLOptions()).can_inline = 1
 (Base.JLOptions()).code_coverage = 0
 Test Summary:                                                                                  |   Pass   Total     Time
-Interval implementations                                                                       | 322483  322483  3m57.9s
-  prevfloat/nextfloat wide/fast rounding (IW)                                                  |  64494   64494  1m18.2s
-    generic (API-level) tests                                                                  |  54451   54451  1m17.2s
+Interval implementations                                                                       | 322483  322483  4m02.7s
+  prevfloat/nextfloat wide/fast rounding (IW)                                                  |  64494   64494  1m18.8s
+    generic (API-level) tests                                                                  |  54451   54451  1m17.8s
       construction and validation                                                              |     15      15     0.0s
       construction from large Ints is outward rounded                                          |      9       9     0.1s
       membership, subset, equality                                                             |     13      13     0.0s
@@ -33,18 +33,18 @@ Interval implementations                                                        
     prevfloat/nextfloat specific tests                                                         |  10043   10043     1.0s
       widening characterisation (documents current behaviour)                                  |     12      12     0.0s
       0.1 + 0.2 and point-interval pitfalls                                                    |      5       5     0.0s
-      tightness: at most a few ulps wider than the exact range                                 |  10000   10000     0.4s
+      tightness: at most a few ulps wider than the exact range                                 |  10000   10000     0.3s
       overflow is detected                                                                     |     12      12     0.0s
       underflow and subnormals are enclosed                                                    |      6       6     0.0s
       zero handling                                                                            |      8       8     0.0s
   LLVM rounding modes (IL)                                                                     |  61998   61998  1m18.7s
     generic (API-level) tests                                                                  |  54451   54451  1m17.7s
-      construction and validation                                                              |     15      15     0.0s
+      construction and validation                                                              |     15      15     0.1s
       construction from large Ints is outward rounded                                          |      9       9     0.0s
       membership, subset, equality                                                             |     13      13     0.0s
       ordering comparisons                                                                     |     18      18     0.0s
       unary operations                                                                         |   4027    4027     0.1s
-      binary arithmetic: enclosure of exact results (random)                                   |   8000    8000     0.1s
+      binary arithmetic: enclosure of exact results (random)                                   |   8000    8000     0.2s
       reciprocal                                                                               |    504     504     0.0s
       division by intervals containing zero is an error                                        |      9       9     0.0s
       mixed Interval/scalar operations (Int and Float64)                                       |   7989    7989     0.1s
@@ -76,7 +76,7 @@ Interval implementations                                                        
     quasi-power bound: Main.IL is inside Main.IW                                               |      5       5     0.0s
   EmulatedRounding (IE)                                                                        |  61998   61998     1.2s
     generic (API-level) tests                                                                  |  54451   54451     1.0s
-      construction and validation                                                              |     15      15     0.1s
+      construction and validation                                                              |     15      15     0.0s
       construction from large Ints is outward rounded                                          |      9       9     0.0s
       membership, subset, equality                                                             |     13      13     0.0s
       ordering comparisons                                                                     |     18      18     0.0s
@@ -90,15 +90,15 @@ Interval implementations                                                        
       algebraic properties                                                                     |   4000    4000     0.0s
       inclusion isotonicity                                                                    |   3500    3500     0.0s
       squaring                                                                                 |   3504    3504     0.1s
-      integer powers                                                                           |  17056   17056     0.0s
+      integer powers                                                                           |  17056   17056     0.1s
       sqrt                                                                                     |   2007    2007     0.0s
       hull                                                                                     |   2505    2505     0.1s
       matrix * interval                                                                        |     18      18     0.2s
       bound_quasi_power_2                                                                      |     28      28     0.0s
       type stability                                                                           |     10      10     0.0s
       compiled call site: Main.IE                                                              |      1       1     0.0s
-      constant inputs                                                                          |     11      11     0.1s
-    directed-rounding specific tests                                                           |   7547    7547     0.2s
+      constant inputs                                                                          |     11      11     0.0s
+    directed-rounding specific tests                                                           |   7547    7547     0.1s
       exactly representable results are not widened                                            |   1514    1514     0.0s
       inexact results are exactly one ulp wide                                                 |      7       7     0.0s
       tightness: result is the tightest enclosure (random)                                     |   6000    6000     0.1s
@@ -111,8 +111,8 @@ Interval implementations                                                        
     compound operations: Main.IE is inside Main.IW                                             |   8352    8352     0.0s
     rounding-free operations agree exactly                                                     |   6836    6836     0.0s
     quasi-power bound: Main.IE is inside Main.IW                                               |      5       5     0.0s
-  BigFloat (IB)                                                                                |  72807   72807  1m18.6s
-    generic (API-level) tests                                                                  |  54427   54427  1m17.4s
+  BigFloat (IB)                                                                                |  72807   72807  1m22.9s
+    generic (API-level) tests                                                                  |  54427   54427  1m21.6s
       construction and validation                                                              |     15      15     0.2s
       construction from large Ints is outward rounded                                          |      9       9     0.0s
       membership, subset, equality                                                             |     13      13     0.0s
@@ -122,7 +122,7 @@ Interval implementations                                                        
       reciprocal                                                                               |    504     504     0.0s
       division by intervals containing zero is an error                                        |      9       9     0.0s
       mixed Interval/scalar operations (Int and Float64)                                       |   7989    7989     0.1s
-      sign-case combinations (hand-picked classes)                                             |   1225    1225     0.2s
+      sign-case combinations (hand-picked classes)                                             |   1225    1225     0.3s
       documented use: enclosing 1/10 by Interval(1)/Interval(10)                               |      2       2     0.0s
       algebraic properties                                                                     |   4000    4000     0.0s
       inclusion isotonicity                                                                    |   3500    3500     0.1s
@@ -130,8 +130,8 @@ Interval implementations                                                        
       integer powers                                                                           |  17032   17032     0.1s
       sqrt                                                                                     |   2007    2007     0.0s
       hull                                                                                     |   2505    2505     0.1s
-      matrix * interval                                                                        |     18      18     0.2s
-      bound_quasi_power_2                                                                      |     28      28     0.1s
+      matrix * interval                                                                        |     18      18     0.3s
+      bound_quasi_power_2                                                                      |     28      28     0.0s
       type stability                                                                           |     10      10     0.0s
       compiled call site: Main.IB                                                              |      1       1     0.0s
       constant inputs                                                                          |     11      11     0.1s
