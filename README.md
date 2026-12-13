@@ -92,16 +92,6 @@ Some of the figures in the paper are produced directly using the notebook. These
 const draw_figures = true
 ```
 
-### IEEE rounding modes and multiprecision via `BigFloat` (Slowest)
-
-For multiprecision support, and/or to use directed rounding modes, it is possible to use `BigFloat`. The relevant mode is selected via
-
-```
-const RR = BigFloat; setprecision(BigFloat, 64) #example
-```
-
-Note that when using datatypes other than `Float64`, the `float_rounding` variable is ignored.
-
 ### RoundingEmulator
 
 A version of the code is provided that uses RoundingEmulator from the Julia IntervalArithmetic package
@@ -118,6 +108,16 @@ Note: this model requires the RoundingEmulator package, installed via
 ```
 using Pkg; Pkg.add("RoundingEmulator")
 ```
+
+### IEEE rounding modes and multiprecision via `BigFloat` (Slowest)
+
+For multiprecision support, and/or to use directed rounding modes, it is possible to use `BigFloat`. The relevant mode is selected via
+
+```
+const RR = BigFloat; setprecision(BigFloat, 64) #example
+```
+
+Note that when using datatypes other than `Float64`, the `float_rounding` variable is ignored.
 
 ### IEEE rounding modes via LLVM (Only on supported Julia versions; potentially unsafe)
 
