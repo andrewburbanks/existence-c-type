@@ -34,7 +34,7 @@ The C-type scaling regularity occurs in a number of dynamical systems of interes
 
 ## Requirements
 
-We have used `Julia 1.10.1` for the results included here. We have also tested on the latest stable version `Julia 1.13.4`. The following `Julia` packages are used:
+We have used `Julia 1.13.4` for the main results included here. We also tested on `Julia 1.10.1` with identical results. The following `Julia` packages are used:
 * `Distributed`, `Serialization`
 * `Plots`, `LaTeXStrings`
 * `GenericSchur`
@@ -43,7 +43,7 @@ We have used `Julia 1.10.1` for the results included here. We have also tested o
 
 ## Getting Started
 
-The included `Jupyter` notebook `ctype_proof_n24_wide.ipynb` provides the code and results from running the proof with (homogeneous) truncation degree `N=24` using `wide` (fast) outward rounding of upper and lower interval bounds on basic operations by 1ULP to the next and previous `Float64` floats (and carefully implemented versions of more complicated operations).
+The included `Jupyter` notebook `ctype_proof_n24_wide.ipynb` provides the code and results from running the proof with (homogeneous) truncation degree `N=24` using `wide` (fast) outward rounding of upper and lower interval bounds on basic operations by 1ULP to the next and previous `Float64` floats (and carefully implemented versions of more complicated operations) under Julia 1.13.4.
 
 Notebooks can either be run interactively, by launching Jupyter and loading the notebook (linux commands provided):
 
@@ -94,7 +94,7 @@ Data files stored during this run are provided in the `dat/` folder. Loading the
 const use_precomputed = true
 ```
 
-Note: precomputed results are provided for `N=24` using `RR = Float64` and `float_rounding = "wide"`.
+Note: precomputed results are provided for `N=24` using `RR = Float64` with `float_rounding = "wide"` under Julia 1.13.4.
 
 Note: files serialized in one Julia version may not be compatible with another Julia versions.
 
