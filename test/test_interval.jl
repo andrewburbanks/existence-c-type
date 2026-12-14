@@ -1,21 +1,21 @@
 # Unit tests for the Interval implementations:
-#   IW : nextfloat/prevfloat widening      (Interval_Float64_wide.jl)
-#   IE : EmulatedRounding replacing LLVM   (Interval_Float64_emul.jl)
-#   IL : LLVM directed rounding            (Interval_Float64_llvm.jl)
-#   IB : BigFloat directed rounding        (Interval_BigFloat.jl)
+#   IW (wide)     : nextfloat/prevfloat widening     (Interval_Float64_wide.jl)
+#   IE (emul)     : RoundingEmulator replacing LLVM  (Interval_Float64_emul.jl)
+#   IL (llvm)     : LLVM directed rounding           (Interval_Float64_llvm.jl)
+#   IB (BigFloat) : BigFloat directed rounding       (Interval_BigFloat.jl)
 #
 # Note:
-# Assumes that rigorous framework files are in ../rigorous/ folder.
+#   Assumes that rigorous framework files are in ../rigorous/ folder.
 #
 # Run with (examples under linux with stdout/stderr redirection):
-# julia +1.10.1 test_interval.jl > test_interval_1_10_1_results.txt 2>&1
-# julia +1.13.4 test_interval.jl > test_interval_1_13_4_results.txt 2>&1
+#   julia +1.10.1 test_interval.jl > test_interval_1_10_1_results.txt 2>&1
+#   julia +1.13.4 test_interval.jl > test_interval_1_13_4_results.txt 2>&1
 #
 # Layout (M indicates an input module)
 #   * generic_tests(M; argerr)   API-level tests every correct implementation should pass
 #                                (enclosure against exact Rational{BigInt}, validation,
 #                                algebraic laws, ...). Run on every version.
-#   * widefloat_tests(M)         specific to prevfloat/nextfloat widening.
+#   * wide_tests(M)         specific to prevfloat/nextfloat widening.
 #   * emul_tests(M)              specific to directed rounding: results must be the TIGHTEST
 #                                Float64 enclosure (exact when representable).
 #   * llvm_tests(M)              specific to directed rounding: results must be the TIGHTEST
@@ -728,7 +728,7 @@ end
 # ---------------------------------------------------------------------------------------
 # Tests specific to Float64 with prevfloat/nextfloat widening
 # ---------------------------------------------------------------------------------------
-function widefloat_tests(M::Module; ntrials::Int = 500, seed::Int = 7)
+function wide_tests(M::Module; ntrials::Int = 500, seed::Int = 7)
     Interval = M.Interval
     sqr = M.sqr
     rng = MersenneTwister(seed)
@@ -1389,12 +1389,12 @@ end
 
 # ---------------------------------------------------------------------------------------
 @testset verbose=true "Interval implementations" begin
-    @testset verbose=true "prevfloat/nextfloat wide/fast rounding (IW)" begin
+    @testset verbose=true "IW (wide): Interval_Float64_wide.jl prevfloat/nextfloat widening" begin
         @testset verbose=true "generic (API-level) tests" begin
             generic_tests(IW)
         end
         @testset verbose=true "prevfloat/nextfloat specific tests" begin
-            widefloat_tests(IW)
+            wide_tests(IW)
         end
     end
 
@@ -1403,7 +1403,7 @@ end
     have_B = isdefined(@__MODULE__, :IB)
 
     if have_L
-        @testset verbose=true "LLVM rounding modes (IL)" begin
+        @testset verbose=true "IL (llvm): Interval_Float64_llvm.jl LLVM rounding modes" begin
             @testset verbose=true "generic (API-level) tests" begin
                 generic_tests(IL; argerr = AssertionError)
             end
@@ -1411,7 +1411,7 @@ end
                 llvm_tests(IL)
             end
         end
-        @testset verbose=true "differential: widefloat vs LLVM" begin
+        @testset verbose=true "differential: wide vs llvm" begin
             differential_tests(IW, IL)
         end
     else
@@ -1419,7 +1419,7 @@ end
     end
 
     if have_E
-	@testset verbose=true "EmulatedRounding (IE)" begin
+	@testset verbose=true "IE (emul): Interval_Float64_emul.jl using RoundingEmulator" begin
             @testset verbose=true "generic (API-level) tests" begin
                 generic_tests(IE; argerr = AssertionError)
             end
@@ -1427,13 +1427,13 @@ end
                 llvm_tests(IE)
             end
         end
-        @testset verbose=true "differential: widefloat vs Emulated" begin
+        @testset verbose=true "differential: IW (wide) vs IE (emul)" begin
             differential_tests(IW, IE)
         end
     end
 
     if have_B
-	@testset verbose=true "BigFloat (IB)" begin
+	@testset verbose=true "IB (BigFloat): Interval_BigFloat.jl" begin
             @testset verbose=true "generic (API-level) tests" begin
                 generic_tests(IB; lowprec = f -> setprecision(f, BigFloat, 53))
             end
@@ -1446,13 +1446,13 @@ end
     end
 
     if have_L && have_B
-        @testset verbose=true "differential: BigFloat vs LLVM vs widefloat" begin
+        @testset verbose=true "differential: IB (BigFloat) vs IL (llvm) vs IW (wide)" begin
             differential_bigfloat_tests(IW, IL, IB)
         end
     end
 
     if have_E && have_B
-        @testset verbose=true "differential: BigFloat vs Emulated vs widefloat" begin
+        @testset verbose=true "differential: IB (BigFloat) vs IE (emul) vs IW (wide)" begin
             differential_bigfloat_tests(IW, IE, IB)
         end
     end
