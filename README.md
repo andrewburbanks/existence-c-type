@@ -43,7 +43,7 @@ We have used `Julia 1.13.4` for the main results included here. We also tested o
 
 ## Getting Started
 
-The included `Jupyter` notebook `ctype_proof_n24_wide.ipynb` provides the code and results from running the proof with (homogeneous) truncation degree `N=24` using `wide` (fast) outward rounding of upper and lower interval bounds on basic operations by 1ULP to the next and previous `Float64` floats (and carefully implemented versions of more complicated operations) under Julia 1.13.4.
+The included `Jupyter` notebook `ctype_proof_n24_wide.ipynb` provides the code and results from running the proof with (homogeneous) truncation degree `N=24` using `wide` (fast) outward rounding of upper and lower interval bounds on basic operations by 1ULP to the next and previous `Float64` floats (and carefully implemented versions of more complicated operations) under `Julia 1.13.4`.
 
 Notebooks can either be run interactively, by launching Jupyter and loading the notebook (linux commands provided):
 
@@ -94,7 +94,7 @@ Data files stored during this run are provided in the `dat/` folder. Loading the
 const use_precomputed = true
 ```
 
-Note: precomputed results are provided for `N=24` using `RR = Float64` with `float_rounding = "wide"` under Julia 1.13.4.
+Note: precomputed results are provided for `N=24` using `RR = Float64` with `float_rounding = "wide"` under `Julia 1.13.4`.
 
 Note: files serialized in one Julia version may not be compatible with another Julia versions.
 
@@ -125,7 +125,7 @@ using Pkg; Pkg.add("RoundingEmulator")
 
 ### IEEE rounding modes via LLVM (Only on supported Julia versions; potentially unsafe)
 
-Code is also provided that uses `Float64` but makes `LLVM` calls for the relevant `IEEE` directed rounding modes. Note that this will only work with particular versions of `Julia`, typically those up to `1.10.1`, because access to rounding modes has been deprecated in some later versions due to concerns over compiler optimisations. At present, this model is deactivated, but can be used as a drop-in replacement for the EmulatedRounding version above on Julia versions that support LLVM access to rounding modes (e.g., 1.10.1). Care has been taken to prevent the Julia compiler from optimising-away rounding modes, when using this model, however it is still possible that this can happen, for example via constant-folding.
+Code is also provided that uses `Float64` but makes `LLVM` calls for the relevant `IEEE` directed rounding modes. Note that this will only work with particular versions of `Julia`, typically those up to `1.10.1`, because access to rounding modes has been deprecated in some later versions due to concerns over compiler optimisations. At present, this model is deactivated, but can be used as a drop-in replacement for the EmulatedRounding version above on Julia versions that support LLVM access to rounding modes (e.g., `1.10.1`). Care has been taken to prevent the Julia compiler from optimising-away rounding modes, when using this model, however it is still possible that this can happen, for example via constant-folding.
 
 Note: LLVM rounding mode access is considerably slower than using emulated rounding or wide rounding and may not be practical, depending on your hardware.
 
