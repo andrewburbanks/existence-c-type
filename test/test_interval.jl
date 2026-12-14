@@ -1,4 +1,4 @@
-# Unit tests for the Float64 Interval implementations:
+# Unit tests for the Interval implementations:
 #   IW : nextfloat/prevfloat widening      (Interval_Float64_wide.jl)
 #   IE : EmulatedRounding replacing LLVM   (Interval_Float64_emul.jl)
 #   IL : LLVM directed rounding            (Interval_Float64_llvm.jl)
@@ -11,7 +11,7 @@
 # julia +1.10.1 test_interval.jl > test_interval_1_10_1_results.txt
 # julia +1.13.4 test_interval.jl > test_interval_1_13_4_results.txt
 #
-# Layout
+# Layout (M indicates an input module)
 #   * generic_tests(M; argerr)   API-level tests every correct implementation should pass
 #                                (enclosure against exact Rational{BigInt}, validation,
 #                                algebraic laws, ...). Run on every version.
