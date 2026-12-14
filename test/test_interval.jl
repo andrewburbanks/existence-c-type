@@ -1411,7 +1411,7 @@ end
                 llvm_tests(IL)
             end
         end
-        @testset verbose=true "differential: wide vs llvm" begin
+        @testset verbose=true "differential: IW (wide) vs IL (llvm)" begin
             differential_tests(IW, IL)
         end
     else
