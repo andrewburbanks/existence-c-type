@@ -8,8 +8,8 @@
 # Assumes that rigorous framework files are in ../rigorous/ folder.
 #
 # Run with (examples):
-# julia +1.10.1 test_interval.jl > test_interval_1_10_1.out
-# julia +1.13.4 test_interval.jl > test_interval_1_13_4.out
+# julia +1.10.1 test_interval.jl > test_interval_1_10_1_results.txt
+# julia +1.13.4 test_interval.jl > test_interval_1_13_4_results.txt
 #
 # Layout
 #   * generic_tests(M; argerr)   API-level tests every correct implementation should pass
