@@ -10,8 +10,8 @@ Data files are provided for 3 different interval arithmetic versions: `wide`, `e
 
 | Run | Notebook | Julia Version | Interval Arithmetic |
 | --- | --- | --- | --- |
-| 1 | ctype_proof_n24_wide.ipynb | 1.13.4 | wide |
-| 2 | ctype_proof_n24_emul.ipynb | 1.13.4 | emul |
-| 3 | ctype_proof_n24_llvm.ipynb | 1.10.1 | llvm |
+| 1 | ctype_proof_n24_wide.ipynb | 1.13.4 | wide (widening using prev/next float) |
+| 2 | ctype_proof_n24_emul.ipynb | 1.13.4 | emul (using RoundingEmulator) |
+| 3 | ctype_proof_n24_llvm.ipynb | 1.10.1 | llvm (accessing hardware rounding with LLVM) |
 
 We note that the results from run 3 are identical to those from run 2.
