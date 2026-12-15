@@ -4,7 +4,7 @@
 
 This directory contains data files generated during successful runs of the proof.
 
-Setting the flag `const use_precomputed = true` in an appropriate notebook will load these files rather than repeating the calculations.
+Setting the flag `const use_precomputed = true` in an appropriate notebook will load these files from the `dat/` folder rather than repeating the calculations.
 
 Data files are provided for 3 different interval arithmetic versions: `wide`, `emul`, and `llvm`. The following table summarises:
 
