@@ -8,9 +8,10 @@ Setting the flag `const use_precomputed = true` in an appropriate notebook will 
 
 Data files are provided for 3 different interval arithmetic versions: `wide`, `emul`, and `llvm`. The following table summarises:
 
-| Notebook | Julia Version | Interval Arithmetic |
-| --- | --- | --- |
-| ctype_proof_n24_wide.ipynb | 1.13.4 | wide |
-| ctype_proof_n24_emul.ipynb | 1.13.4 | emul |
-| ctype_proof_n24_llvm.ipynb | 1.10.1 | llvm |
+| Run | Notebook | Julia Version | Interval Arithmetic |
+| --- | --- | --- | --- |
+| 1 | ctype_proof_n24_wide.ipynb | 1.13.4 | wide |
+| 2 | ctype_proof_n24_emul.ipynb | 1.13.4 | emul |
+| 3 | ctype_proof_n24_llvm.ipynb | 1.10.1 | llvm |
 
+We note that the results from run 3 are identical to those from run 2.
