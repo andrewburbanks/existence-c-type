@@ -2,7 +2,7 @@
 
 ## Data files from successful runs
 
-This directory contains data files generated during successful runs of the proof with truncation degree `const N::Int64 = 24` for the polynomial part of the space.
+This directory contains data files generated (via Serialization) during successful runs of the proof with truncation degree `const N::Int64 = 24` for the polynomial part of the space.
 
 Setting the flag `const use_precomputed = true` in an appropriate notebook will load these files from the `dat/` folder rather than repeating the calculations.
 
@@ -15,3 +15,5 @@ Data files are provided for 3 different interval arithmetic versions: `wide`, `e
 | 3 | ctype_proof_n24_llvm.ipynb | 1.10.1 | llvm (accessing hardware rounding with LLVM) |
 
 We note that the results from run 3 are identical to those from run 2 (and that the intervals produced in run 1 are supersets of those in runs 2, 3).
+
+Note: data files serialized in one version of Julia must typically be deserialized in the same version of Julia.
