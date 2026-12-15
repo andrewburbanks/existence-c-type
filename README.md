@@ -32,7 +32,7 @@ The C-type scaling regularity occurs in a number of dynamical systems of interes
 * `ctype_proof_n24_wide.ipynb` - Jupyter notebook that reproduces the proof.
 * `ctype_proof_n24_wide.html` - static web page version of the notebook; download and open in a browser.
 
-Additional notebooks and static versions are provided, using alternative interval arithmetic implementations:
+Additional notebooks and static versions are provided, using alternative interval arithmetic implementations (these differ in the float rounding model selected at the top of the notebook):
 
 * `ctype_proof_n24_emul.ipynb`
 * `ctype_proof_n24_emul.html`
