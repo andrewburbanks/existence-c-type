@@ -2,7 +2,7 @@
 
 ## Data files from successful runs
 
-This directory contains data files generated during successful runs of the proof.
+This directory contains data files generated during successful runs of the proof with truncation degree `const N=24` for the polynomial part of the space.
 
 Setting the flag `const use_precomputed = true` in an appropriate notebook will load these files from the `dat/` folder rather than repeating the calculations.
 
