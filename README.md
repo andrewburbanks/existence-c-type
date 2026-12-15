@@ -32,6 +32,13 @@ The C-type scaling regularity occurs in a number of dynamical systems of interes
 * `ctype_proof_n24_wide.ipynb` - Jupyter notebook that reproduces the proof.
 * `ctype_proof_n24_wide.html` - static web page version of the notebook; download and open in a browser.
 
+Additional notebooks and static versions are provided, using alternative interval arithmetic implementations:
+
+* `ctype_proof_n24_emul.ipynb`
+* `ctype_proof_n24_emul.html`
+* `ctype_proof_n24_llvm.ipynb`
+* `ctype_proof_n24_llvm.html`
+
 ## Requirements
 
 We have used `Julia 1.13.4` for the main results included here. We also tested on `Julia 1.10.1` with identical results. The following `Julia` packages are used:
