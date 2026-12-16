@@ -46,6 +46,6 @@ Rigorous framework for functions analytic on bidiscs:
 * `StdBall2.jl` - standard balls of functions (analytic on the unit bidisc)
 * `Ball2.jl` - non-standard balls of functions (analytic on general bidiscs)
 
-## Code Review & Verification Note
+## Code Review & Verification
 
 During revisions for the accompanying paper, Claude Sonnet 5.5 (Anthropic) was used to critique the interval arithmetic implementation, leading to the removal of redundant code, tighter enclosures for division and integer powers, and strengthened compiler optimisation protections for the LLVM-based rounding model. All changes were reviewed and verified by the authors.
