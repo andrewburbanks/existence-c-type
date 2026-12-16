@@ -45,3 +45,7 @@ Rigorous framework for functions analytic on bidiscs:
 * `Trunc2.jl` - truncated power series with interval coefficients
 * `StdBall2.jl` - standard balls of functions (analytic on the unit bidisc)
 * `Ball2.jl` - non-standard balls of functions (analytic on general bidiscs)
+
+## Code Review & Verification Note
+
+During peer-review revisions for the accompanying paper, Claude Sonnet 5.5 (Anthropic) was used to critique the interval arithmetic implementation, leading to the removal of redundant code, tighter enclosures for division and integer powers, and strengthened compiler optimisation protections for the LLVM-based rounding model. All changes were reviewed and verified by the authors.
