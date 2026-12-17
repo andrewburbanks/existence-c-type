@@ -48,4 +48,4 @@ Rigorous framework for functions analytic on bidiscs:
 
 ## Code Review & Verification
 
-During revisions for the accompanying paper, AI tools were used to critique the interval arithmetic implementation (leading to improved enclosures for integer powers and square roots and strengthened compiler optimisation protections for the LLVM-based rounding model) and the correctness of the structures built on it. All suggestions and changes were reviewed and verified by the authors.
+During revisions for the accompanying paper, AI tools were used to critique the interval arithmetic implementation (leading to improved enclosures for integer powers and square roots and measures designed to strengthen compiler optimisation protections for an alternative LLVM-based implementation) and the correctness of the structures built on it. All suggestions and changes were reviewed and verified by the authors.
