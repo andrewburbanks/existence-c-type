@@ -1,7 +1,11 @@
 struct Domain2
     c::Tuple{Interval, Interval}
     r::Tuple{Interval, Interval}
-    Domain2(c::Tuple{Interval, Interval}, r::Tuple{Interval, Interval}) = r[1].lo > 0 && r[2].lo > 0 ? new(c, r) : error("all radii must be positive")
+    function Domain2(c::Tuple{Interval, Interval}, r::Tuple{Interval, Interval})
+        all(x -> x.lo == x.hi, (c..., r...)) || error("centres and radii must be trivial intervals")
+        r[1].lo > 0 && r[2].lo > 0 || error("all radii must be positive")
+        new(c, r)
+    end
 end
 
 #function in(x::Union{BigFloat, Interval}, d::Domain2) 
