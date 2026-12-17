@@ -99,6 +99,9 @@ llvm_setrounding(rounding::RoundingMode) = ccall("llvm.set.rounding", llvmcall, 
 # LLVM "hoisting" instructions. This does slow things down a little.
 
 # Important changes: noinline, nospecialize, inferencebarrier
+# We note that these may not be enough to guarantee preservation of rounding on all systems.
+# The implementations Interval_Float64_wide.jl and Interval_Float64_emul.jl are provided,
+# to avoid the need to access hardware rounding modes (wide is suggested as the default).
 @noinline function llvm_setrounding(@nospecialize(f::Function), rounding::RoundingMode)
     old_rounding = llvm_rounding()
     llvm_setrounding(rounding)
