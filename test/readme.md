@@ -8,4 +8,4 @@
 
 ## Test Suite
 
-During revisions for the accompanying paper, Claude Sonnet 5.5 (Anthropic) was used to help adapt unit tests and suggest additional test cases for the interval arithmetic routines. All tests were reviewed and verified by the authors.
+During revisions for the accompanying paper, AI tools were used to help adapt unit tests and suggest additional test cases for the interval arithmetic routines. All tests were reviewed and verified by the authors.
