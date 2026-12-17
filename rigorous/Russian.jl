@@ -1,5 +1,7 @@
 # Power
 function russian(t, p::Integer)
+    p >= 0 || error("russian(t, p::Integer) only valid for nonnegative exponents")
+
     if p == 0
         return one(t)
     elseif p == 1
