@@ -1,7 +1,7 @@
 function gauss(A_::Matrix)
     A = copy(A_)      
     m, n = size(A)
-    @assert m <= n
+    m <= n || error("gauss(A_::Matrix) size (m,n) requires m <= n")
 
     for k in 1:m
         
