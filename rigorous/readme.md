@@ -48,4 +48,4 @@ Rigorous framework for functions analytic on bidiscs:
 
 ## Code Review & Verification
 
-During revisions for the accompanying paper, Claude Sonnet 5.5 (Anthropic) was used to critique the interval arithmetic implementation, leading to the removal of redundant code, tighter enclosures for division and integer powers, and strengthened compiler optimisation protections for the LLVM-based rounding model. All changes were reviewed and verified by the authors.
+During revisions for the accompanying paper, AI tools were used to critique the interval arithmetic implementation, leading to improved enclosures for integer powers and square roots and strengthened compiler optimisation protections for the LLVM-based rounding model. All changes were reviewed and verified by the authors.
