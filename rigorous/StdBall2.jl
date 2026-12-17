@@ -98,7 +98,8 @@ function composition(f::StdBall2, g::StdBall2, h::StdBall2)
     bound = Interval(0)
     for i = 0:N+1 
         j = N+1-i
-        bound = hull(bound, (absr(g)^i * absr(h)^j - absr_star(g)^i * absr_star(h)^j))
+        #bound = hull(bound, (absr(g)^i * absr(h)^j - absr_star(g)^i * absr_star(h)^j))
+        bound = hull(bound, (absr(g)^i * absr(h)^j - abs_star(g)^i * abs_star(h)^j)) # tighter bound. EKW pp.46
     end
     e_bound = f.H * bound
     ball2 = StdBall2(zero(f.t), h_bound, e_bound) 
