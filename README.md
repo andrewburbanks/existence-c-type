@@ -48,7 +48,7 @@ We have used `Julia 1.13.4` for the main results included here. We also tested o
 
 ## Getting Started
 
-The included `Jupyter` notebook `ctype_proof_n24_wide.ipynb` provides the code and results from running the proof with (homogeneous) truncation degree `N=24` using `wide` (fast) outward rounding of upper and lower interval bounds on basic operations by 1ULP to the next and previous `Float64` floats (and carefully implemented versions of more complicated operations) under `Julia 1.13.4`.
+The included `Jupyter` notebook `ctype_proof_n24_wide.ipynb` provides the code and results from running the proof with truncation degree `N=24` using `wide` (fast) outward rounding of upper and lower interval bounds on basic operations by 1ULP to the next and previous `Float64` floats (and carefully implemented versions of more complicated operations) under `Julia 1.13.4`.
 
 Notebooks can either be run interactively, by launching Jupyter and loading the notebook (linux commands provided):
 
@@ -74,7 +74,7 @@ addprocs(12)
 
 ### Truncation degree
 
-The homogeneous truncation degree for the polynomial part of the space is set using, for example
+The truncation degree (maximum allowed total degree of polynomials in the polynomial part of the space) is set using, for example
 
 ```
 const N::Int64 = 24
