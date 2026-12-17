@@ -18,6 +18,7 @@ RR == Float64 || error("Interval_Float64_LLVM.jl should only be imported with RR
 
 include("SetRoundingLLVM.jl")
 
+# sanity check; not a thorough test (could be constant-folded):
 llvm_setrounding(()->1.0/3.0, RoundDown) < llvm_setrounding(()->1.0/3.0, RoundUp) || error("llvm_setrounding")
 
 # Note that Base functions and operators are included in Preliminaries.jl.
