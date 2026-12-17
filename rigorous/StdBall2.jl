@@ -69,12 +69,12 @@ end
 
 # evaluation at intervals
 function (f::StdBall2)(x::Interval, y::Interval)
-    @assert abs(x).hi < 1 && abs(y).hi < 1  
+    abs(x).hi < 1 && abs(y).hi < 1 || error("Evaluation of standard function ball at intervals only valid with |x|,|y|<1.")  
     f.t(x, y) + balanced(f.H * hull(abs(x), abs(y))^(N+1) + f.E)
 end
 # we may need evaluation at rectangles, using balanced rectangle?
 function (f::StdBall2)(x::Rectangle, y::Rectangle)
-    @assert abs(x).hi < 1 && abs(y).hi < 1
+    abs(x).hi < 1 && abs(y).hi < 1 || error("Evaluation of standard function ball at rectangles only valid with |x|,|y|<1.")
     # the following line needs to produce a single rectangle
     # that contains all possible values f(x,y)=f_P(x,y)+f_H(x,y)+f_E(x,y)
     # where we know that |x|,|y|<1, we have f_P and we know that
@@ -88,7 +88,7 @@ end
     
 function composition(f::StdBall2, g::StdBall2, h::StdBall2)
     
-    @assert absr(g).hi <= 1 && absr(h).hi <= 1
+    absr(g).hi <= 1 && absr(h).hi <= 1 || error("Composition of standard function balls only valid for argument norms <= 1.")
     
     # fP(g, h):
     ball1 = f.t(g,h)
@@ -115,6 +115,8 @@ end
 function d1composition(f::StdBall2, g::StdBall2, h::StdBall2)
     c = absr(g)
     d = absr(h)
+    c.hi < 1 && d.hi <= 1 || error("d1composition requires norm of first argument < 1 and of second <= 1.")
+
     e0_bound = bound_quasi_power_2(c, d, 0)
     eN_bound = bound_quasi_power_2(c, d, N)
 
@@ -130,6 +132,8 @@ end
 function d2composition(f::StdBall2, g::StdBall2, h::StdBall2)
     c = absr(g)
     d = absr(h)
+    d.hi < 1 && c.hi <= 1 || error("d2composition requires norm of second argument < 1 and of first <= 1.")
+
     e0_bound = bound_quasi_power_2(d, c, 0)
     eN_bound = bound_quasi_power_2(d, c, N)
 
@@ -142,6 +146,8 @@ end
 function d1composition(f::StdBall2, x::Interval, y::Interval)
     c = absr(x)
     d = absr(y)
+    c.hi < 1 && d.hi <= 1 || error("d1composition requires norm of first argument < 1 and of second <= 1.")
+
     e0_bound = bound_quasi_power_2(c, d, 0)
     eN_bound = bound_quasi_power_2(c, d, N)
 
@@ -154,6 +160,8 @@ end
 function d2composition(f::StdBall2, x::Interval, y::Interval)
     c = absr(x)
     d = absr(y)
+    d.hi < 1 && c.hi <= 1 || error("d2composition requires norm of second argument < 1 and of first <= 1.")
+
     e0_bound = bound_quasi_power_2(d, c, 0)
     eN_bound = bound_quasi_power_2(d, c, N)
 
