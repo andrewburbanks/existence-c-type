@@ -1078,7 +1078,7 @@ function llvm_tests(M::Module; ntrials::Int = 500, seed::Int = 11)
 
     @testset "Float64 rounding mode restored after errors" begin
         @test_throws ErrorException Interval(1.0) / Interval(-1.0, 1.0);        @test fp_mode_ok()
-        @test_throws AssertionError sqrt(Interval(-1.0, 4.0));                  @test fp_mode_ok()
+        @test_throws ErrorException sqrt(Interval(-1.0, 4.0));                  @test fp_mode_ok()
         @test_throws ErrorException Interval(-1.0, 1.0)^-1;                     @test fp_mode_ok()
         @test_throws ErrorException Interval(floatmax()) * Interval(floatmax()); @test fp_mode_ok()
     end
@@ -1405,7 +1405,7 @@ end
     if have_L
         @testset verbose=true "IL (llvm): Interval_Float64_llvm.jl LLVM rounding modes" begin
             @testset verbose=true "generic (API-level) tests" begin
-                generic_tests(IL; argerr = AssertionError)
+                generic_tests(IL; argerr = ErrorException)
             end
             @testset verbose=true "directed-rounding specific tests" begin
                 llvm_tests(IL)
@@ -1421,7 +1421,7 @@ end
     if have_E
 	@testset verbose=true "IE (emul): Interval_Float64_emul.jl using RoundingEmulator" begin
             @testset verbose=true "generic (API-level) tests" begin
-                generic_tests(IE; argerr = AssertionError)
+                generic_tests(IE; argerr = ErrorException)
             end
             @testset verbose=true "directed-rounding specific tests" begin
                 llvm_tests(IE)
