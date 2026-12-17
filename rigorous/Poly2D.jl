@@ -50,7 +50,7 @@ d2(g::Poly2D) = Poly2D(g.c, g.r, d2(g.p))/g.r[2]
 # coordinate functions
 function coordinate_maps(gf::Tuple{Poly2D, Poly2D})
     g, f = gf
-    @assert(same_domain(g, f))
+    same_domain(g, f) || error("coordinate_maps(gf::Tuple{Poly2D, Poly2D}) require same domain")
     (cX, cY), (rX, rY) = g.c, g.r
     X_omega = Poly2D(g.c, g.r, Poly2([cX 0; rX 0]))
     Y_omega = Poly2D(g.c, g.r, Poly2([cY rY; 0 0]))
