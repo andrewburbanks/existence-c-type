@@ -26,6 +26,7 @@ one(s::StdBall2) = StdBall2(one(s.t), Interval(0), Interval(0))
 (/)(s::StdBall2, i::Interval) = s * (1/i)
 (/)(s::StdBall2, x::RR) = s * (Interval(1)/Interval(x))
 
+# bounds on norm of functions in the ball, returning [0, hi]
 function absr(s::StdBall2)
     x = absr(s.t) + s.H + balanced(s.E)
     Interval(max(0, x.lo), x.hi)
@@ -35,8 +36,7 @@ function absr_star(s::StdBall2)
     Interval(max(0, x.lo), x.hi)
 end
 
-# Check this. Ensure that Trunc2 provides abs.
-#ADB ---> abs(s::StdBall2) = absr(s)
+# bounds on norm of functions in the ball, returning [lo, hi] where we could have lo>0
 function abs(s::StdBall2)
     x = abs(s.t) + s.H + balanced(s.E)
     Interval(max(0, x.lo), x.hi)
@@ -98,7 +98,7 @@ function composition(f::StdBall2, g::StdBall2, h::StdBall2)
     bound = Interval(0)
     for i = 0:N+1 
         j = N+1-i
-        #bound = hull(bound, (absr(g)^i * absr(h)^j - absr_star(g)^i * absr_star(h)^j))
+        #bound = hull(bound, (absr(g)^i * absr(h)^j - absr_star(g)^i * absr_star(h)^j)) # rigorous but looser bound as absr produces [0, hi].
         bound = hull(bound, (absr(g)^i * absr(h)^j - abs_star(g)^i * abs_star(h)^j)) # tighter bound. EKW pp.46
     end
     e_bound = f.H * bound
