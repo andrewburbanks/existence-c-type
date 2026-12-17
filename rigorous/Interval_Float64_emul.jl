@@ -5,7 +5,7 @@ RR == Float64 || error("Interval_Float64_Emulated.jl should only be imported wit
 
 import RoundingEmulator: add_down, add_up, mul_down, mul_up, div_down, div_up, sqrt_down, sqrt_up
 
-div_down(1.0, 3.0) < div_up(1.0, 3.0) || error("RoundingEmulator")
+div_down(1.0, 3.0) < div_up(1.0, 3.0) || error("RoundingEmulator") # sanity check; not a thorough test
 
 # Note that Base functions and operators are included in Preliminaries.jl.
 
@@ -189,7 +189,7 @@ end
 comparable(x::Interval, y::Interval) = x.hi <= y.lo || x.lo >= y.hi
  
 function bound_quasi_power_2(c::Interval, d::Interval, M::Int)
-    c < RR(1) && d < RR(1) && M >= 0 || error("bound_quasi_power_2($c, $d, $M) requires c,d<1 and M>=0")
+    c < RR(1) && d < RR(1) && M >= 0 || error("bound_quasi_power_2($c, $d, $M) requires c,d certainly <1 and M>=0")
     c = nonnegative(c)
     d = nonnegative(d)
     ceil_x_hat = max(M+1, Int(ceil(1/(1-c)).hi)+1)
