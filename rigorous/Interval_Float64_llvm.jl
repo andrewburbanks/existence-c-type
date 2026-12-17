@@ -194,7 +194,7 @@ function (^)(x::Interval, p::Union{Int, UInt})
 end
 
 function sqrt(x::Interval)
-    @assert x.lo >= RR(0)
+    x.lo >= RR(0) || error("sqrt($x) Square root of negative")
     a = llvm_setrounding(()->Base.sqrt(x.lo), RoundDown)
     b = llvm_setrounding(()->Base.sqrt(x.hi), RoundUp)
     Interval(a, b)
@@ -203,7 +203,7 @@ end
 comparable(x::Interval, y::Interval) = x.hi <= y.lo || x.lo >= y.hi
  
 function bound_quasi_power_2(c::Interval, d::Interval, M::Int)
-    @assert c < RR(1) && d < RR(1) && M >= 0
+    c < RR(1) && d < RR(1) && M >= 0 || error("bound_quasi_power_2($c, $d, $M) arguments")
     c = nonnegative(c)
     d = nonnegative(d)
     ceil_x_hat = max(M+1, Int(ceil(1/(1-c)).hi)+1)
@@ -223,7 +223,7 @@ balanced(x::RR) = balanced(Interval(x))
 
 function nonnegative(i::Interval)
     a = max(i.lo, RR(0))
-    @assert i.hi>=0
+    i.hi >= 0 || error("nonnegative($i) requires non-negative upper bound")
     Interval(a, i.hi)
 end
 
