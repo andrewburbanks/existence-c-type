@@ -99,7 +99,7 @@ function composition(f::StdBall2, g::StdBall2, h::StdBall2)
     for i = 0:N+1 
         j = N+1-i
         #bound = hull(bound, (absr(g)^i * absr(h)^j - absr_star(g)^i * absr_star(h)^j)) # rigorous but looser bound as absr produces [0, hi].
-        bound = hull(bound, (absr(g)^i * absr(h)^j - abs_star(g)^i * abs_star(h)^j)) # tighter bound. EKW pp.46
+        bound = hull(bound, (absr(g)^i * absr(h)^j - abs_star(g)^i * abs_star(h)^j)) # tighter bound. EKW pp.54, noting infimum.
     end
     e_bound = f.H * bound
     ball2 = StdBall2(zero(f.t), h_bound, e_bound) 
