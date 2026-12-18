@@ -37,6 +37,8 @@ Additional notebooks and static versions are provided, using alternative interva
 * `ctype_proof_n24_llvm.ipynb`
 * `ctype_proof_n24_llvm.html`
 
+(Note: the supplied code in `v2.0` computes bounds that are slightly tighter than those in the accompanying notebooks and data files, due to using a tighter enclosure on the error part during function ball composition. This is indicated by a comment in `rigorous/StdBall2.jl`. This does not change any of the results in the paper.)
+
 ## Requirements
 
 We have used `Julia 1.13.4` for the main results included here. We also tested on `Julia 1.10.1` with identical results. The following `Julia` packages are used:
