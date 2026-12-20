@@ -169,7 +169,7 @@ Ideas and comments are welcome. Please email the corresponding author.
 
 As indicated above, when using `Float64` as the type for Representable Reals, LLVM access to rounding modes will only work in versions of Julia that provide access to it and is potentially unsafe; Set `float_rounding = "wide"` (fastest) or `float_rounding = "emul"` in order to avoid LLVM use. This does not affect `BigFloat` (slowest) which provides its own directed rounding modes.
 
-Note: the supplied code in v2.0 computes bounds that are slightly tighter than those in the accompanying notebooks and data files, due to using a tighter enclosure on the error part during function ball composition. (This is indicated by a comment in `rigorous/StdBall2.jl`. The looser bounds in the output files for v2.0 can be reproduced exactly by restoring the commented line.) The proof has been verified under both versions.
+Note: the supplied code in v2.0 computes bounds that are slightly tighter than those computed previously, due to using a tighter enclosure on the error part during function ball composition. (This is indicated by a comment in `rigorous/StdBall2.jl`. The looser bounds may be reproduced exactly by restoring the commented line.) The proof has been verified under both versions.
 
 ## Change log
 
