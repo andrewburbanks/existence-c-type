@@ -52,5 +52,5 @@ During revisions for the accompanying paper, AI tools were used to critique the 
 look for potential correctness issues in the structures built upon it. This contributed
 to improved enclosures for integer powers and square roots, additional unit tests,
 and measures intended to reduce the risk of compiler optimisations affecting directed
-rounding in an alternative (optional) LLVM-based implementation. The final code
-was reviewed and verified by the authors, who take responsibility for it.
+rounding in an alternative (optional) LLVM-based implementation. Any issues
+were reviewed and verified by the authors, who take responsibility for the final code.
