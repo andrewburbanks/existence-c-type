@@ -26,6 +26,10 @@
 #                                checks  B (256-bit) inside E|L inside W, and that E|L equals B
 #                                rounded outward to Float64 for single-rounding operations.
 
+if Base.Rounding.get_zero_subnormals()
+    error("get_zero_subnormals() == true; assumed to be false for tests!")
+end
+
 using Test
 using Random
 
